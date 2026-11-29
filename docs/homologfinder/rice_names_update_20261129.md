@@ -88,9 +88,13 @@ HomologFinder 后端表 `Comparative_Genomics_db.WheatRiceArabidopsis_tbl` 的�
 - 拟南芥 510,302 行：**0 行改动**（本次只动水稻）。
 - 表总行数、水稻行数、拟南芥行数更新前后完全一致，无增删行。
 - 所有改动行都能在变更计划表里找到来源，计划外改动 **0 行**。
+- 名称丢失检查：原来有名、更新后变回 `null` 的行 = **0**；
+  "旧符号未出现在新名称中"的行 = **0**（即没有任何旧符号被覆盖，符合合并规则）。
 - 单位点多名位点 7 → 3；剩余 3 个（`LOC_Os03g12940`、`LOC_Os06g16160`、
   `LOC_Os09g23650`）是收录列表之外的历史遗留，本次未动。
 - 被替换的旧名均以"追加"方式保留，**没有任何旧符号消失**。
+- 名称格式：无逗号、无首尾空格；最长 63 字符；单个名称最多 8 个别名
+  （7 个收录别名 + 1 个旧符号）。
 
 ## 7. 顺带的性能修复
 
@@ -113,6 +117,10 @@ ALTER TABLE Comparative_Genomics_db.WheatRiceArabidopsis_tbl
 | `app/api/routers/comparative.py` | 新增 `_clean_optional_text()`：`null`/`NULL`/`None`/`NA`/`-` 等占位符统一返回 JSON `null`（页面显示 `-`），`Name1`、`Description1` 同时生效 |
 | `app/static/HomologFinder/index.html` | 信息卡补充数据来源与刷新日期；`Gene Name` 列限宽折行 + `title` 悬浮显示完整别名；表格下方加多别名 `|` 说明 |
 | `scripts/import_rice_geneinfo_names.py` | 新增可重跑导入脚本（默认 dry-run，`--apply` 写库，`--backup` 先备份，`--ensure-indexes` 补索引） |
+
+站点 News（`/var/www/html/V2.0/news.json`）已用 `scripts/add_news.py` 追加一条
+2026-11-29 的数据更新公告（幂等、自动备份）；首页与 `/help/news.html` 直接读取该文件，
+无需改页面。
 
 ## 9. 回滚
 
