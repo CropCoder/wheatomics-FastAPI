@@ -22040,6 +22040,29 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1111/jipb.70433"
+  },
+  "10.1038/s41467-026-76836-2": {
+   "title": "An elite allele TaNPF7.6-A1mod enhances nitrogen use efficiency and grain yield in wheat",
+   "authors": [
+    "Di Jiang",
+    "Chaojun Peng",
+    "Yan Li",
+    "Chen Gong",
+    "Yuhui Fang",
+    "Xingyu Zhang",
+    "Zhaoyang Wang",
+    "Xinnan Wang",
+    "Lin Hu",
+    "Xueli Qi",
+    "Weigang Xu"
+   ],
+   "journal": "Nature Communications",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41467-026-76836-2"
   }
  },
  "title": {
@@ -22115,14 +22138,37 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1111/jipb.70433"
+  },
+  "an elite allele tanpf7 6 a1mod enhances nitrogen use efficiency and grain yield in wheat": {
+   "title": "An elite allele TaNPF7.6-A1mod enhances nitrogen use efficiency and grain yield in wheat",
+   "authors": [
+    "Di Jiang",
+    "Chaojun Peng",
+    "Yan Li",
+    "Chen Gong",
+    "Yuhui Fang",
+    "Xingyu Zhang",
+    "Zhaoyang Wang",
+    "Xinnan Wang",
+    "Lin Hu",
+    "Xueli Qi",
+    "Weigang Xu"
+   ],
+   "journal": "Nature Communications",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41467-026-76836-2"
   }
  },
  "stats": {
-  "refs": 1731,
-  "unique_doi": 967,
+  "refs": 1732,
+  "unique_doi": 968,
   "no_doi": 0,
-  "doi_with_meta": 966,
-  "doi_verified": 966,
+  "doi_with_meta": 967,
+  "doi_verified": 967,
   "title_with_meta": 0,
   "mismatched": 0
  }
