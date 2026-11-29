@@ -108,7 +108,8 @@ ALTER TABLE Comparative_Genomics_db.WheatRiceArabidopsis_tbl
 
 - 单基因查询：**0.696 s → 0.005 s**（约 140×）
 - `GET /api/homologs/wheat-rice-arabidopsis` 端到端：**0.012 s**
-- 索引占用远小于表本身，92 GB 剩余空间无压力。
+- 索引体积：`idx_query` 38.6 MB + `idx_target` 29.6 MB = 68 MB（表数据 163.7 MB，
+  加索引后整表 231.8 MB）；服务器剩余 92 GB，无压力。
 
 ## 8. 代码改动
 
