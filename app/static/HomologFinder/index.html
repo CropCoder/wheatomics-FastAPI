@@ -24,6 +24,9 @@
   .info-box .info-note { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cfe0d5; color: #4b6357; }
   /* Curated rice symbols can list several aliases — keep the cell readable */
   .gene-name-cell { max-width: 260px; word-break: break-word; font-size: 12px; line-height: 1.35; }
+  /* Curated gene pages: keep link text dark enough on the score-high row tint (>=7:1) */
+  .gene-name-cell a { color: var(--forest-deep); font-weight: 600; text-decoration: none; border-bottom: 1px dotted currentColor; }
+  .gene-name-cell a:hover { color: var(--forest); text-decoration: none; }
   .table-footnote { margin-top: 10px; font-size: 12px; color: #5d7268; }
   .species-rice { color: #1c7a3f; font-weight: 700; }
   .species-arabidopsis { color: #6a3fa0; font-weight: 700; }
