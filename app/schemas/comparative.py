@@ -13,6 +13,7 @@ class HomologHit(BaseModel):
     description: str | None = None
     species: str
     gene_name: str | None = None
+    gene_url: str | None = None
     qcovs: float | None = None
     length: int | None = None
     identity: float | None = None

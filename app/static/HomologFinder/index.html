@@ -95,7 +95,11 @@ var _hmt = _hmt || [];
                   <a href="https://funricegenes.github.io/" target="_blank" rel="noopener">FunRiceGenes</a>
                   list of cloned / functionally characterised rice genes (last curated 2023-05-26, 4,567 genes;
                   table refreshed 2026-11-29). Where a gene carries several published symbols they are shown
-                  <code>|</code>-separated, with any legacy symbol kept at the end.</div>
+                  <code>|</code>-separated, with any legacy symbol kept at the end.
+                  Rice and Arabidopsis names, and every <em>Gene Name</em> link, are curated from
+                  <a href="https://funplantgenes.henau.edu.cn/" target="_blank" rel="noopener">funPlantGenes</a>
+                  (6,384 Arabidopsis + 4,549 rice gene pages, snapshot 2026-11-29) — click a name to open that
+                  gene's curated page.</div>
               </div>
             </div>
           </div>
@@ -268,11 +272,16 @@ function renderAllResults() {
     data.hits.forEach(function(h) {
       var speciesClass = h.species === 'Rice' ? 'species-rice' : 'species-arabidopsis';
       var scoreClass = h.score >= 200 ? 'score-high' : (h.score >= 100 ? 'score-mid' : '');
+      var nameCell = escapeHtml(h.gene_name || '-');
+      if (h.gene_url) {
+        nameCell = '<a href="' + escapeHtml(h.gene_url) + '" target="_blank" rel="noopener"'
+                 + ' title="Open the curated funPlantGenes page">' + nameCell + '</a>';
+      }
       html += '<tr class="' + scoreClass + '">';
       html += '<td><strong>' + escapeHtml(h.query_gene) + '</strong></td>';
       html += '<td>' + escapeHtml(h.target_gene) + '</td>';
       html += '<td class="' + speciesClass + '">' + escapeHtml(h.species) + '</td>';
-      html += '<td class="gene-name-cell" title="' + escapeHtml(h.gene_name || '-') + '">' + escapeHtml(h.gene_name || '-') + '</td>';
+      html += '<td class="gene-name-cell" title="' + escapeHtml(h.gene_name || '-') + '">' + nameCell + '</td>';
       html += '<td style="max-width:300px;word-break:break-word;font-size:12px;">' + escapeHtml(h.description || '-') + '</td>';
       html += '<td>' + (h.qcovs != null ? h.qcovs.toFixed(1) : '-') + '</td>';
       html += '<td>' + (h.identity != null ? h.identity.toFixed(1) : '-') + '</td>';
@@ -291,8 +300,10 @@ function renderAllResults() {
   html += '<button class="btn btn-sm btn-outline-success" onclick="exportTSV()">Export TSV</button> ';
   html += '<button class="btn btn-sm btn-outline-info" onclick="exportCSV()">Export CSV</button>';
   html += '</div>';
-  html += '<div class="table-footnote">Gene Name: rice symbols are curated (FunRiceGenes); multiple'
-        + ' published aliases are separated by <code>|</code>. "-" means no curated symbol for that locus.</div>';
+  html += '<div class="table-footnote">Gene Name: rice symbols are curated (FunRiceGenes / funPlantGenes),'
+        + ' Arabidopsis symbols are curated from funPlantGenes; multiple published aliases are separated by'
+        + ' <code>|</code>. A linked name opens that gene\'s curated funPlantGenes page; "-" means no curated'
+        + ' symbol for that locus.</div>';
 
   $('#table-container').html(html);
   $('#result-area').show();
@@ -309,7 +320,7 @@ function formatEvalue(val) {
 
 function getTableData() {
   var rows = [];
-  rows.push(['Query Gene', 'Target Gene', 'Species', 'Gene Name', 'Description', 'Qcovs', 'Identity', 'Positive', 'Length', 'E-value', 'Score']);
+  rows.push(['Query Gene', 'Target Gene', 'Species', 'Gene Name', 'Description', 'Qcovs', 'Identity', 'Positive', 'Length', 'E-value', 'Score', 'Gene Link']);
   allResults.forEach(function(data) {
     if (!data.hits) return;
     data.hits.forEach(function(h) {
@@ -324,7 +335,8 @@ function getTableData() {
         h.positive != null ? h.positive.toFixed(1) : '',
         h.length != null ? h.length : '',
         h.evalue != null ? h.evalue : '',
-        h.score != null ? h.score.toFixed(1) : ''
+        h.score != null ? h.score.toFixed(1) : '',
+        h.gene_url || ''
       ]);
     });
   });

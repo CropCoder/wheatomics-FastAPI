@@ -27,6 +27,29 @@ def _clean_optional_text(value: object) -> str | None:
     return None if text.strip().lower() in _PLACEHOLDER_VALUES else text
 
 
+def _funplantgenes_urls(cursor, target_genes: list[str]) -> dict[str, str]:
+    """Map target gene id -> curated funPlantGenes page (rice + Arabidopsis).
+
+    ``Comparative_Genomics_db.FunPlantGenes_tbl`` is loaded by
+    ``scripts/import_funplantgenes_names.py``; it holds one row per curated gene
+    page keyed by locus id (``LOC_Os01g09550``, ``AT1G01010`` and the RAP-DB id
+    of the same page). Missing table (fresh/local DB) simply yields no links.
+    """
+
+    ids = sorted({gene.upper() for gene in target_genes if gene})
+    if not ids:
+        return {}
+    placeholders = ",".join(["%s"] * len(ids))
+    try:
+        cursor.execute(
+            f"SELECT GeneID, Url FROM FunPlantGenes_tbl WHERE GeneID IN ({placeholders})",
+            tuple(ids),
+        )
+        return {str(row["GeneID"]).upper(): str(row["Url"]) for row in cursor.fetchall() if row.get("Url")}
+    except Exception:  # noqa: BLE001 - optional enrichment, never fail the query
+        return {}
+
+
 def _synteny_row_to_record(row: dict) -> SyntenyRecord:
     """Build a SyntenyRecord from a raw DB row (shared by interval + gene paths)."""
     return SyntenyRecord(
@@ -58,10 +81,12 @@ def wheat_rice_arabidopsis_homologs(
         such as Qcovs, Identity, E-value and Score.
         max_targets caps the number of homologs returned per species.
 
-        Rice `gene_name` values carry the curated FunRiceGenes symbol list
-        (multiple published aliases are `|`-separated, legacy symbols are appended).
-        Placeholder cells written by the legacy build (the literal string "null")
-        are returned as null so clients can render "-" instead of "null".
+        Rice `gene_name` values carry the curated symbol list (multiple published
+        aliases are `|`-separated, legacy symbols are appended): FunRiceGenes for
+        rice, funPlantGenes for rice and Arabidopsis. `gene_url` is the curated
+        funPlantGenes gene page for that target when one exists. Placeholder cells
+        written by the legacy build (the literal string "null") are returned as
+        null so clients can render "-" instead of "null".
 
     Usage:
         GET /api/homologs/wheat-rice-arabidopsis?gene_id=<gene ID>&max_targets=<count>
@@ -81,9 +106,11 @@ def wheat_rice_arabidopsis_homologs(
               "hits": [
                 {
                   "query_gene": "TraesCS5A02G391700",
-                  "target_gene": "Os01g0100100",
+                  "target_gene": "LOC_Os01g01010",
                   "description": "MADS-box transcription factor",
                   "species": "Rice",
+                  "gene_name": "MADS1|OsMADS1",
+                  "gene_url": "https://funplantgenes.henau.edu.cn/genes/oryza_sativa/loc_os01g01010/",
                   "qcovs": 95.0,
                   "identity": 85.2,
                   "evalue": 1e-120,
@@ -111,14 +138,20 @@ def wheat_rice_arabidopsis_homologs(
             rows = cursor.fetchall()
             selected_rows = sorted(rows, key=lambda row: float(row.get("Score", row.get("RawScore", row.get("score", 0)))), reverse=True)[: max_targets * 3]
 
+        gene_urls = _funplantgenes_urls(cursor, [
+            str(row.get("Target1", row.get("Target", row.get("target", "")))) for row in selected_rows
+        ])
+
         for row in selected_rows:
+            target_gene = str(row.get("Target1", row.get("Target", row.get("target", ""))))
             hits.append(
                 HomologHit(
                     query_gene=str(row.get("Query", row.get("query", ""))),
-                    target_gene=str(row.get("Target1", row.get("Target", row.get("target", "")))),
+                    target_gene=target_gene,
                     description=_clean_optional_text(pick_first(row, "Description1", "Description")),
                     species=str(row.get("Species", row.get("species", ""))),
                     gene_name=_clean_optional_text(pick_first(row, "Name1", "Name")),
+                    gene_url=gene_urls.get(target_gene.upper()),
                     qcovs=float(row.get("Qcovs", row.get("qcovs", 0)) or 0),
                     length=int(pick_first(row, "length1", "Length", "length") or 0),
                     identity=float(pick_first(row, "pident", "Identity", "identity") or 0),
