@@ -12,6 +12,20 @@ from app.db.mysql import mysql_cursor
 from app.schemas.comparative import HomologHit, IDMapping, SyntenyRecord
 from app.services.legacy_parsers import normalize_text, pick_first
 
+# Legacy builds wrote the literal strings below into Name1/Description1 when a
+# gene had no annotation (e.g. 452,090 rice + 297,524 Arabidopsis Name1 cells).
+# They are placeholders, not names — surface them as empty so the UI shows "-".
+_PLACEHOLDER_VALUES = {"", "-", "null", "none", "na", "n/a", "nan"}
+
+
+def _clean_optional_text(value: object) -> str | None:
+    """Normalize legacy text and map placeholder tokens to None."""
+
+    text = normalize_text(value)
+    if not text:
+        return None
+    return None if text.strip().lower() in _PLACEHOLDER_VALUES else text
+
 
 def _synteny_row_to_record(row: dict) -> SyntenyRecord:
     """Build a SyntenyRecord from a raw DB row (shared by interval + gene paths)."""
@@ -43,6 +57,11 @@ def wheat_rice_arabidopsis_homologs(
         gene's homologs in rice (Rice) and Arabidopsis, including alignment details
         such as Qcovs, Identity, E-value and Score.
         max_targets caps the number of homologs returned per species.
+
+        Rice `gene_name` values carry the curated FunRiceGenes symbol list
+        (multiple published aliases are `|`-separated, legacy symbols are appended).
+        Placeholder cells written by the legacy build (the literal string "null")
+        are returned as null so clients can render "-" instead of "null".
 
     Usage:
         GET /api/homologs/wheat-rice-arabidopsis?gene_id=<gene ID>&max_targets=<count>
@@ -97,9 +116,9 @@ def wheat_rice_arabidopsis_homologs(
                 HomologHit(
                     query_gene=str(row.get("Query", row.get("query", ""))),
                     target_gene=str(row.get("Target1", row.get("Target", row.get("target", "")))),
-                    description=normalize_text(pick_first(row, "Description1", "Description")),
+                    description=_clean_optional_text(pick_first(row, "Description1", "Description")),
                     species=str(row.get("Species", row.get("species", ""))),
-                    gene_name=normalize_text(pick_first(row, "Name1", "Name")) or None,
+                    gene_name=_clean_optional_text(pick_first(row, "Name1", "Name")),
                     qcovs=float(row.get("Qcovs", row.get("qcovs", 0)) or 0),
                     length=int(pick_first(row, "length1", "Length", "length") or 0),
                     identity=float(pick_first(row, "pident", "Identity", "identity") or 0),

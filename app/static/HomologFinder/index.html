@@ -21,6 +21,10 @@
   #error-msg { display: none; margin-top: 14px; white-space: pre-wrap; }
   .info-box { background: var(--mist); border-left: 4px solid var(--leaf); padding: 14px 18px; border-radius: 0 12px 12px 0; margin-top: 16px; font-size: 13px; color: #42584d; }
   .info-box a { color: var(--forest); font-weight: 700; }
+  .info-box .info-note { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cfe0d5; color: #4b6357; }
+  /* Curated rice symbols can list several aliases — keep the cell readable */
+  .gene-name-cell { max-width: 260px; word-break: break-word; font-size: 12px; line-height: 1.35; }
+  .table-footnote { margin-top: 10px; font-size: 12px; color: #5d7268; }
   .species-rice { color: #1c7a3f; font-weight: 700; }
   .species-arabidopsis { color: #6a3fa0; font-weight: 700; }
   .score-high { background-color: #e7f6ec; }
@@ -87,6 +91,11 @@ var _hmt = _hmt || [];
               </div>
               <div class="info-box">
                 <strong>About this tool:</strong> Query wheat genes to find their homologs in rice (<em>Oryza sativa</em>) and Arabidopsis (<em>Arabidopsis thaliana</em>) based on BLASTP reciprocal best hits. Results include coverage, identity, E-value and alignment score.
+                <div class="info-note">Rice <em>Gene Name</em> entries come from the curated
+                  <a href="https://funricegenes.github.io/" target="_blank" rel="noopener">FunRiceGenes</a>
+                  list of cloned / functionally characterised rice genes (last curated 2023-05-26, 4,567 genes;
+                  table refreshed 2026-11-29). Where a gene carries several published symbols they are shown
+                  <code>|</code>-separated, with any legacy symbol kept at the end.</div>
               </div>
             </div>
           </div>
@@ -263,7 +272,7 @@ function renderAllResults() {
       html += '<td><strong>' + escapeHtml(h.query_gene) + '</strong></td>';
       html += '<td>' + escapeHtml(h.target_gene) + '</td>';
       html += '<td class="' + speciesClass + '">' + escapeHtml(h.species) + '</td>';
-      html += '<td>' + escapeHtml(h.gene_name || '-') + '</td>';
+      html += '<td class="gene-name-cell" title="' + escapeHtml(h.gene_name || '-') + '">' + escapeHtml(h.gene_name || '-') + '</td>';
       html += '<td style="max-width:300px;word-break:break-word;font-size:12px;">' + escapeHtml(h.description || '-') + '</td>';
       html += '<td>' + (h.qcovs != null ? h.qcovs.toFixed(1) : '-') + '</td>';
       html += '<td>' + (h.identity != null ? h.identity.toFixed(1) : '-') + '</td>';
@@ -282,6 +291,8 @@ function renderAllResults() {
   html += '<button class="btn btn-sm btn-outline-success" onclick="exportTSV()">Export TSV</button> ';
   html += '<button class="btn btn-sm btn-outline-info" onclick="exportCSV()">Export CSV</button>';
   html += '</div>';
+  html += '<div class="table-footnote">Gene Name: rice symbols are curated (FunRiceGenes); multiple'
+        + ' published aliases are separated by <code>|</code>. "-" means no curated symbol for that locus.</div>';
 
   $('#table-container').html(html);
   $('#result-area').show();
