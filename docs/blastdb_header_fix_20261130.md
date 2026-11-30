@@ -91,18 +91,60 @@ GeneHub 的序列区块走 `/api/sequence/by-gene?gene_db=all_genes`，读的是
 | 随机 6 个 02G 基因经 API 校验 | 坐标逐一与权威表相符 |
 | CS 1.0 / CS 2.1 抽查 | 无同类问题（CS1.0：0 / 5,617 对 LC 兄弟同坐标） |
 
-## 6. 遗留与建议
+## 6. 聚合库重建（2026-11-30 追加）
 
-1. **聚合库 `all_genes` / `all_proteins` 仍是旧头部**：CS 1.1 经 GeneHub 页面已正确，
-   但如果对它做 BLAST，命中条目的 subject 标题（`stitle`，含 `loc=`）仍会显示旧坐标。
-   建议择期重建聚合库（约数小时，37.3M 序列 / 34.5 Gbp）：
-   `python3 scripts/rebuild_getfasta_aggregates.py --apply`，重建后 API 的校正逻辑自然失效
-   为"重写为同一值"。
-2. 其他基因组的注释表若只存基因级 ID（无转录本 `.N`），LC 兜底仍可能命中 LC 行；
+`all_genes` / `all_proteins` 是 **base + delta** 结构：`all_genes.nal` 里的第一个成员
+`all_genes_base` 是合并后的物理库（33,715,539 条 / 30.6 Gbp；蛋白 20,716,274 条 /
+7.67 G 残基），CS 1.1 的序列副本就在这个 base 里，所以只修成员库不会改变聚合库的头部。
+
+按成员库重跑一遍（34.4 GB / 10.7 GB 的读取 + makeblastdb）代价高且无必要，实际做法是
+**流式重写合并 FASTA 的头部**再重建索引：
+
+```
+# 1) 从已修正的 CS1.1 库导出 头部映射（298,774 条）
+blastdbcmd -db AABBDD_Chinese_Spring1.1.add_Description.cds -entry all |
+  awk '/^>/{h=substr($0,2); split(h,a," "); print a[1]"\t"h}' > cs11_cds_headers.tsv
+
+# 2) 只替换匹配到的头部（序列逐字节不动）
+python3 scripts/patch_aggregate_headers.py \
+    --fasta  /var/www/html/getfasta/blastdb_migration_20261113/all_genes_base.fa \
+    --header-map cs11_cds_headers.tsv \
+    --out    /var/www/html/getfasta/aggregate_rebuild_20261130/all_genes_base.fa --apply
+
+# 3) 重建并替换（旧库先移到 blastdb_backup_20261130/）
+makeblastdb -in .../all_genes_base.fa -dbtype nucl -parse_seqids -out .../all_genes_base
+```
+
+第一次重建后发现：合并 base 里每个 CS 1.1 转录本都有**两份**——原始 ID 和
+`m0012_` 命名空间副本（base 合并时对重复 ID 加的前缀，另一份来自 `AABBBDD_Chinese_Spring1.1`）。
+只替换原始 ID 时，BLAST 结果里仍会出现一条带旧坐标的 `m0012_...` 命中，因此补丁脚本
+增加了前缀变体处理（`mNNNN_<id>` → 保留前缀、替换其余字段），重新出库。
+
+最终结果：
+
+| 项 | 蛋白 | 核酸 |
+| --- | --- | --- |
+| 替换的头部 | 597,548（298,774 原始 + 298,774 副本），共 20,716,274 | 597,548，共 33,715,539 |
+| makeblastdb 耗时 | 8.7 min（每轮） | ~20 min（每轮） |
+| base 序列数 / 长度（前后一致） | 20,716,274 / 7,669,825,018 | 33,715,539 / 30,625,311,630 |
+| alias 总量（base + delta） | 24,221,877 / 8,959,873,404 | 37,268,273 / 34,548,549,021 |
+| `-entry TraesCS5A02G426100.1` / `m0012_…` | 坐标均已修正 | 坐标均已修正 |
+| 真实 blastn/blastp 结果标题 | 正确 | 正确 |
+
+旧聚合库整体备份在 `/var/www/html/getfasta/blastdb_backup_20261130/`。
+
+API 层的 02G 头部校正保留：聚合库不在每次数据更新时重建，这层校正保证 GeneHub 页面
+的坐标与基因组轨道永远一致。
+
+## 7. 其他遗留
+
+1. 其他基因组的注释表若只存基因级 ID（无转录本 `.N`），LC 兜底仍可能命中 LC 行；
    脚本已改为"精确 ID 优先、兜底只在缺键时使用"，风险大幅降低，但仍建议在新增
    基因组时确认 `gene_table` 的坐标系与 FASTA 一致。
+2. 聚合库的 delta 成员表（`all_genes.nal` 里除 base 外的 28 个库）是按需增量；
+   以后新增基因组若走 base 重建，需要重新生成 base 才能带上修正后的头部。
 
-## 7. 回滚
+## 8. 回滚
 
 ```bash
 # 旧库备份（每库一个目录，含 .nsq/.nhr/... 全量索引文件）
