@@ -55,6 +55,57 @@ def _blastdbcmd(*args: str, stdin_data: str | None = None) -> str:
     return result.stdout.strip()
 
 
+# Wheat IWGSC transcript ids carry the annotation version in the ID itself, so a
+# gene's authoritative coordinates are known without reading any BLAST header:
+# 01G = RefSeq v1.0, 02G = RefSeq v1.1, 03G = RefSeq v2.1.
+_WHEAT_ID_RE = re.compile(r"^(TraesCS[0-9A-Za-z]+?(01|02|03)G\d+(?:LC)?)(?:\.\d+)?$", re.I)
+
+
+def _wheat_v11_coords(gene_id: str) -> tuple[str, int, int, str] | None:
+    """Authoritative RefSeq v1.1 coordinates for a 02G wheat transcript.
+
+    The aggregate databases (all_gene/all_protein) were built by copying member
+    FASTA files, so a header mistake in a member survives in the aggregate for
+    as long as the aggregate is not rebuilt. Reading the coordinates from
+    Genehub_DB.GenePageIWGSCv1_table keeps the CDS/protein headers on the gene
+    page consistent with the genomic position shown next to them.
+    """
+    match = _WHEAT_ID_RE.match(gene_id or "")
+    if not match or match.group(2) != "02":
+        return None
+    try:
+        with mysql_cursor(settings.DB_GENEHUB) as cursor:
+            cursor.execute(
+                "SELECT Chrom, Start1, End1, Strand FROM GenePageIWGSCv1_table WHERE GeneIDv2=%s",
+                (match.group(1),),
+            )
+            row = cursor.fetchone()
+    except Exception:  # noqa: BLE001 - header repair is best effort
+        return None
+    if not row:
+        return None
+    try:
+        return str(row["Chrom"]), int(row["Start1"]), int(row["End1"]), str(row["Strand"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _repair_wheat_header(fasta: str, coords: tuple[str, int, int, str] | None) -> str:
+    """Rewrite ``loc=``/``strand=`` of a FASTA header from authoritative data."""
+
+    if not fasta or not coords or not fasta.startswith(">"):
+        return fasta
+    chrom, start, end, strand = coords
+    newline = fasta.find("\n")
+    if newline < 0:
+        return fasta
+    header, body = fasta[:newline], fasta[newline:]
+    tokens = header[1:].split(" ")
+    gene_id = tokens[0]
+    kept = [t for t in tokens[1:] if not t.startswith(("loc=", "strand="))]
+    rebuilt = [gene_id, f"loc={chrom}:{start}-{end}", f"strand={strand}"] + kept
+    return ">" + " ".join(rebuilt) + body
+
 def _dedupe_fasta(fasta: str) -> str:
     """Collapse identical FASTA records returned by a BLAST DB alias.
 
@@ -356,9 +407,11 @@ def sequence_by_gene(
     bundle = SequenceBundle(gene_id=gene_id)
     if gene_db and gene_entry:
         try:
-            bundle.gene_sequence = _dedupe_fasta(_blastdbcmd(
-                "-db", str(settings.BLAST_DB_PATH / gene_db),
-                "-entry", gene_entry))
+            bundle.gene_sequence = _repair_wheat_header(
+                _dedupe_fasta(_blastdbcmd(
+                    "-db", str(settings.BLAST_DB_PATH / gene_db),
+                    "-entry", gene_entry)),
+                _wheat_v11_coords(gene_entry))
         except Exception:
             bundle.gene_sequence = None
     else:
@@ -368,9 +421,11 @@ def sequence_by_gene(
                     if protein_db else None
     if protein_db and protein_entry:
         try:
-            bundle.protein_sequence = _dedupe_fasta(_blastdbcmd(
-                "-db", str(settings.BLAST_DB_PATH / protein_db),
-                "-entry", protein_entry))
+            bundle.protein_sequence = _repair_wheat_header(
+                _dedupe_fasta(_blastdbcmd(
+                    "-db", str(settings.BLAST_DB_PATH / protein_db),
+                    "-entry", protein_entry)),
+                _wheat_v11_coords(protein_entry))
         except Exception:
             bundle.protein_sequence = None
     else:

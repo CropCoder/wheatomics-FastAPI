@@ -40,8 +40,10 @@ MAKEBLASTDB = '/usr/bin/makeblastdb'
 NULL = {'', 'null', 'none', '-', '.', 'na', 'n/a', 'nan'}
 
 MANUAL_TABLES = {
-    'AABBBDD_Chinese_Spring1.1': 'Genefunc_CS_IWGSC03G_table',
-    'AABBDD_Chinese_Spring1.1': 'Genefunc_CS_IWGSC03G_table',
+    # Chinese Spring 1.1 must use the v1.1 annotation: Genefunc_CS_IWGSC03G_table
+    # holds *v2.1* coordinates (5A alone shifts by ~100 Mb), so keying a v1.1
+    # FASTA against it wrote coordinates from the wrong assembly (and, through
+    # LC-suffix aliasing, sometimes from the LC gene).  Use the v1.1 GFF below.
     'AABBDD_CS-CAU': 'Genefunc_AABBDD_CS_CNAU_table',
     'AABBDD_Paragon_scaffolds': 'Genefunc_AABBDD_Paragon_scaffolds_table',
     'AABBDD_Robigus_scaffolds': 'Genefunc_AABBDD_Robigus_scaffolds_table',
@@ -55,7 +57,32 @@ GFF_SOURCES = {
     'AA_TA10622': '/var/www/data/tiantian_data/wheat_genome/extra_annotations/TA10622/T_monococcum_TA10622_LC.gff3',
     'HH_Morex': '/var/www/data/tiantian_data/wheat_genome/extra_annotations/Morex_barpg2_all.s.gff.gz',
     'AABBDD_ae.stanley_PGSBv2.2': '/var/www/data/tiantian_data/wheat_genome/gff/Stanley.ensembl.gff3.gz',
+    # IWGSC RefSeq v1.1 mRNA coordinates (298,774 records, ids identical to the
+    # CDS/PEP FASTA entries) — the authoritative source for the CS 1.1 BLAST dbs.
+    'AABBDD_Chinese_Spring1.1': '/var/www/html/jbrowse-1.12.3-release/Chinese_Spring1.0/tracks/IWGSC_v1.1_HC_LC_20170706.gff3',
+    'AABBBDD_Chinese_Spring1.1': '/var/www/html/jbrowse-1.12.3-release/Chinese_Spring1.0/tracks/IWGSC_v1.1_HC_LC_20170706.gff3',
 }
+
+
+# Bases whose function annotations come from the GeneHub page table (the IWGSC
+# v1.1 GFF carries no product/Pfam fields, and its Note field is the old gene id).
+GENEHUB_META_BASES = {'AABBDD_Chinese_Spring1.1', 'AABBBDD_Chinese_Spring1.1'}
+
+
+def load_genehub_meta() -> dict[str, dict]:
+    """GeneIDv2 -> {'Description', 'Domain'} from Genehub_DB.GenePageIWGSCv1_table."""
+
+    out: dict[str, dict] = {}
+    with mysql_cursor(settings.DB_GENEHUB) as cur:
+        cur.execute("SELECT GeneIDv2, Description1, PAFM FROM GenePageIWGSCv1_table")
+        for row in cur.fetchall():
+            gid = clean(row.get('GeneIDv2'))
+            if not gid:
+                continue
+            meta = {'Description': clean(row.get('Description1')), 'Domain': clean(row.get('PAFM'))}
+            if meta['Description'] or meta['Domain']:
+                out[gid] = meta
+    return out
 
 
 def clean(v) -> str | None:
@@ -82,12 +109,22 @@ def id_variants(v: str) -> set[str]:
     # T. urartu tables use .1 where the FASTA uses .m1.
     m = re.sub(r'\.m\d+$', '', v)
     out.add(m); out.add(norm_id(m))
-    # Some old tables omit the LC suffix before the transcript version.
-    lc = re.sub(r'LC(?:\.\d+)?$', '', v)
-    out.add(lc); out.add(norm_id(lc))
     # RefSeq CDS FASTA ids embed XP_/NP_ accessions used by GFF protein_id.
     out.update(re.findall(r'(?:XP|NP|XM|XR)_\d+\.\d+', v))
     return {x for x in out if x}
+
+
+def loose_id_variants(v: str) -> set[str]:
+    """Last-resort spellings that must never shadow a real gene id.
+
+    ``TraesCS5A02G426100LC`` is a different gene from ``TraesCS5A02G426100``.
+    Stripping the LC suffix is only a fallback for tables that store the LC
+    gene without the suffix, so these keys are collected separately and only
+    fill gaps left by exact keys (see ``load_annotations``).
+    """
+    v = (v or '').strip().split('|')[-1]
+    lc = re.sub(r'LC(?:\.\d+)?$', '', v)
+    return {x for x in (lc, norm_id(lc)) if x and x != v}
 
 
 def get_bases() -> list[str]:
@@ -136,6 +173,7 @@ def load_annotations(table: str) -> dict[str, dict]:
     wanted = [c for c in ('Chrom', 'Start1', 'End1', 'Strand', 'Description', 'Domain', 'ChineseSpring02G') if c in cols]
     select = ','.join(f'`{c}`' for c in gene_cols + wanted)
     out = {}
+    loose: dict[str, dict] = {}
     with mysql_cursor(settings.DB_GENEFUNC) as cur:
         cur.execute(f'SELECT {select} FROM `{table}`')
         for row in cur.fetchall():
@@ -148,6 +186,11 @@ def load_annotations(table: str) -> dict[str, dict]:
                 if gid:
                     for variant in id_variants(gid):
                         out.setdefault(variant, ann)
+                    for variant in loose_id_variants(gid):
+                        loose.setdefault(variant, ann)
+    # Exact ids win; LC-stripped spellings only fill keys no exact id claimed.
+    for key, ann in loose.items():
+        out.setdefault(key, ann)
     return out
 
 
@@ -189,7 +232,9 @@ def load_gff_annotations(path: Path) -> dict[str, dict]:
                 start_i, end_i = int(start), int(end)
             except ValueError:
                 continue
-            description = clean(attrs.get('product') or attrs.get('description') or attrs.get('Note'))
+            # NOTE: IWGSC/NCBI GFFs reuse `Note` for the previous gene id, which is
+            # not a function description — only product/description are safe here.
+            description = clean(attrs.get('product') or attrs.get('description'))
             cs02g = clean(attrs.get('ChineseSpring02G'))
             keys = set()
             for k in ('ID', 'Name', 'protein_id', 'gene', 'Parent', 'transcript_id', 'gene_id'):
@@ -198,7 +243,7 @@ def load_gff_annotations(path: Path) -> dict[str, dict]:
                     keys.update(_gff_token_variants(v))
             ann = {'Chrom': chrom, 'Start1': start_i, 'End1': end_i,
                    'Strand': strand, 'Description': description, 'ChineseSpring02G': cs02g,
-                   '_start_offset': 0}
+                   '_start_offset': 0, '_authoritative': True}
             for key in keys:
                 out.setdefault(key, ann)
             if feat in ('CDS', 'exon'):
@@ -208,13 +253,17 @@ def load_gff_annotations(path: Path) -> dict[str, dict]:
                     span[1] = min(span[1], start_i)
                     span[2] = max(span[2], end_i)
                     span[6].update(keys)
-    # Prefer the aggregated CDS span over a single CDS segment.
+    # Aggregate CDS segments per parent, but never overwrite the gene/mRNA span
+    # already recorded above: the transcript span (UTRs included) is what a
+    # "location" in a FASTA header should describe.  This still fixes GFFs whose
+    # only CDS records are partial segments with no mRNA feature.
     for parent, span in cds_span.items():
         chrom, start_i, end_i, strand, description, cs02g, keys = span
         ann = {'Chrom': chrom, 'Start1': start_i, 'End1': end_i, 'Strand': strand,
-               'Description': description, 'ChineseSpring02G': cs02g, '_start_offset': 0}
+               'Description': description, 'ChineseSpring02G': cs02g,
+               '_start_offset': 0, '_authoritative': True}
         for key in keys | {parent}:
-            out[key] = ann
+            out.setdefault(key, ann)
     return out
 
 
@@ -268,7 +317,10 @@ def parse_old_header(header: str) -> dict:
 
 def compose_header(gid: str, old: str, ann: dict | None) -> tuple[str, bool]:
     old_fields = parse_old_header(old)
-    a = dict(old_fields)
+    # A GFF annotation replaces the whole location AND its metadata: keeping the
+    # old Description/Domain next to new coordinates is how the LC gene's DUF659
+    # domain ended up on a DnaJ gene.
+    a = {} if (ann and ann.get('_authoritative')) else dict(old_fields)
     start_from_table = bool(ann and ann.get('_start_offset'))
     if ann:
         for k_src, k_dst in (('Chrom', 'chrom'), ('Start1', 'start'), ('End1', 'end'),
@@ -379,22 +431,40 @@ def process_base(base: str, registry: dict, apply: bool) -> dict:
     rec = registry.get(base, {})
     table = MANUAL_TABLES.get(base) or rec.get('gene_table')
     result = {'base': base, 'table': table, 'cds': None, 'pep': None}
-    if not table:
-        result['error'] = 'no gene_table'
-        return result
-    try:
-        ann = load_annotations(table)
-    except Exception as exc:
-        result['error'] = f'load table: {exc}'
-        return result
     gff_path = GFF_SOURCES.get(base)
-    if gff_path and Path(gff_path).exists():
+    has_gff = bool(gff_path and Path(gff_path).exists())
+    if not table and not has_gff:
+        result['error'] = 'no gene_table and no gff source'
+        return result
+    ann: dict[str, dict] = {}
+    if table:
+        try:
+            ann = load_annotations(table)
+        except Exception as exc:
+            result['error'] = f'load table: {exc}'
+            return result
+    if has_gff:
         try:
             gff_ann = load_gff_annotations(Path(gff_path))
             ann.update(gff_ann)
             result['gff'] = gff_path
         except Exception as exc:
             result['gff_error'] = str(exc)
+    if base in GENEHUB_META_BASES:
+        try:
+            meta = load_genehub_meta()
+            filled = 0
+            for ann_key, target in ann.items():
+                values = meta.get(norm_id(ann_key))
+                if not values:
+                    continue
+                for key in ('Description', 'Domain'):
+                    if values.get(key) and not target.get(key):
+                        target[key] = values[key]
+                        filled += 1
+            result['genehub_meta'] = filled
+        except Exception as exc:
+            result['genehub_meta_error'] = str(exc)
     result['annotations'] = len(ann)
     for kind, suffix, dbtype in (('cds', '.add_Description.cds', 'nucl'), ('pep', '.add_Description.pep', 'prot')):
         db = DB_DIR / (base + suffix)
