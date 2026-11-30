@@ -61,12 +61,12 @@ def _blastdbcmd(*args: str, stdin_data: str | None = None) -> str:
 _WHEAT_ID_RE = re.compile(r"^(TraesCS[0-9A-Za-z]+?(01|02|03)G\d+(?:LC)?)(?:\.\d+)?$", re.I)
 
 
-def _wheat_v11_coords(gene_id: str) -> tuple[str, int, int, str] | None:
-    """Authoritative RefSeq v1.1 coordinates for a 02G wheat transcript.
+def _wheat_v11_meta(gene_id: str) -> dict | None:
+    """Authoritative RefSeq v1.1 annotation for a 02G wheat transcript.
 
     The aggregate databases (all_gene/all_protein) were built by copying member
-    FASTA files, so a header mistake in a member survives in the aggregate for
-    as long as the aggregate is not rebuilt. Reading the coordinates from
+    FASTA files, so a header mistake in a member survives in the aggregate until
+    the aggregate is rebuilt. Reading the annotation from
     Genehub_DB.GenePageIWGSCv1_table keeps the CDS/protein headers on the gene
     page consistent with the genomic position shown next to them.
     """
@@ -76,7 +76,8 @@ def _wheat_v11_coords(gene_id: str) -> tuple[str, int, int, str] | None:
     try:
         with mysql_cursor(settings.DB_GENEHUB) as cursor:
             cursor.execute(
-                "SELECT Chrom, Start1, End1, Strand FROM GenePageIWGSCv1_table WHERE GeneIDv2=%s",
+                "SELECT Chrom, Start1, End1, Strand, Description1, PAFM "
+                "FROM GenePageIWGSCv1_table WHERE GeneIDv2=%s",
                 (match.group(1),),
             )
             row = cursor.fetchone()
@@ -85,26 +86,47 @@ def _wheat_v11_coords(gene_id: str) -> tuple[str, int, int, str] | None:
     if not row:
         return None
     try:
-        return str(row["Chrom"]), int(row["Start1"]), int(row["End1"]), str(row["Strand"])
+        return {
+            "chrom": str(row["Chrom"]),
+            "start": int(row["Start1"]),
+            "end": int(row["End1"]),
+            "strand": str(row["Strand"]),
+            "description": (row.get("Description1") or "").strip() or None,
+            "domain": (row.get("PAFM") or "").strip() or None,
+        }
     except (KeyError, TypeError, ValueError):
         return None
 
 
-def _repair_wheat_header(fasta: str, coords: tuple[str, int, int, str] | None) -> str:
-    """Rewrite ``loc=``/``strand=`` of a FASTA header from authoritative data."""
+def _repair_wheat_header(fasta: str, meta: dict | None) -> str:
+    """Rewrite a wheat FASTA header from authoritative annotation data.
 
-    if not fasta or not coords or not fasta.startswith(">"):
+    Location, strand, description and Pfam set are all replaced: keeping the old
+    description next to new coordinates is how the LC gene's DUF659 domain ended
+    up describing a DnaJ protein.
+    """
+
+    if not fasta or not meta or not fasta.startswith(">"):
         return fasta
-    chrom, start, end, strand = coords
-    newline = fasta.find("\n")
-    if newline < 0:
+    if "\n" not in fasta:
         return fasta
-    header, body = fasta[:newline], fasta[newline:]
-    tokens = header[1:].split(" ")
+    head, body = fasta.split("\n", 1)
+    tokens = head[1:].split()
+    if not tokens:
+        return fasta
     gene_id = tokens[0]
-    kept = [t for t in tokens[1:] if not t.startswith(("loc=", "strand="))]
-    rebuilt = [gene_id, f"loc={chrom}:{start}-{end}", f"strand={strand}"] + kept
-    return ">" + " ".join(rebuilt) + body
+    # Fields we do not own (legacy cross-references) are carried over verbatim.
+    keep = [t for t in tokens[1:] if t.startswith("ChineseSpring02G=")]
+    parts = [gene_id,
+             f"loc={meta['chrom']}:{meta['start']}-{meta['end']}",
+             f"strand={meta['strand']}"]
+    if meta.get("description"):
+        parts.append("Description=" + meta["description"])
+    if meta.get("domain"):
+        parts.append("Domain=" + meta["domain"])
+    parts.extend(keep)
+    return ">" + " ".join(parts) + "\n" + body
+
 
 def _dedupe_fasta(fasta: str) -> str:
     """Collapse identical FASTA records returned by a BLAST DB alias.
@@ -411,7 +433,7 @@ def sequence_by_gene(
                 _dedupe_fasta(_blastdbcmd(
                     "-db", str(settings.BLAST_DB_PATH / gene_db),
                     "-entry", gene_entry)),
-                _wheat_v11_coords(gene_entry))
+                _wheat_v11_meta(gene_entry))
         except Exception:
             bundle.gene_sequence = None
     else:
@@ -425,7 +447,7 @@ def sequence_by_gene(
                 _dedupe_fasta(_blastdbcmd(
                     "-db", str(settings.BLAST_DB_PATH / protein_db),
                     "-entry", protein_entry)),
-                _wheat_v11_coords(protein_entry))
+                _wheat_v11_meta(protein_entry))
         except Exception:
             bundle.protein_sequence = None
     else:
