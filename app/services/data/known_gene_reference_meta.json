@@ -22063,6 +22063,32 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41467-026-76836-2"
+  },
+  "10.1016/j.cj.2026.10.004": {
+   "title": "The phosphate transporter TaPT31-7A confers wheat pre-harvest sprouting resistance by modulating abscisic acid accumulation",
+   "authors": [
+    "Danfeng Wang",
+    "Jinjin Xie",
+    "Wenya Zhu",
+    "Shubing Liu",
+    "Kedong Xu",
+    "Ning Zhang",
+    "Nannan Li",
+    "Haiyan Guan",
+    "Guozhi Shao",
+    "Zhilong Mao",
+    "Zitong Wang",
+    "Tingting Yu",
+    "Yi Zhang",
+    "Hao Li"
+   ],
+   "journal": "The Crop Journal",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1016/j.cj.2026.10.004"
   }
  },
  "title": {
@@ -22161,14 +22187,40 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41467-026-76836-2"
+  },
+  "the phosphate transporter tapt31 7a confers wheat pre harvest sprouting resistance by modulating abscisic acid accumulation": {
+   "title": "The phosphate transporter TaPT31-7A confers wheat pre-harvest sprouting resistance by modulating abscisic acid accumulation",
+   "authors": [
+    "Danfeng Wang",
+    "Jinjin Xie",
+    "Wenya Zhu",
+    "Shubing Liu",
+    "Kedong Xu",
+    "Ning Zhang",
+    "Nannan Li",
+    "Haiyan Guan",
+    "Guozhi Shao",
+    "Zhilong Mao",
+    "Zitong Wang",
+    "Tingting Yu",
+    "Yi Zhang",
+    "Hao Li"
+   ],
+   "journal": "The Crop Journal",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1016/j.cj.2026.10.004"
   }
  },
  "stats": {
-  "refs": 1732,
-  "unique_doi": 968,
+  "refs": 1733,
+  "unique_doi": 969,
   "no_doi": 0,
-  "doi_with_meta": 967,
-  "doi_verified": 967,
+  "doi_with_meta": 968,
+  "doi_verified": 968,
   "title_with_meta": 0,
   "mismatched": 0
  }
