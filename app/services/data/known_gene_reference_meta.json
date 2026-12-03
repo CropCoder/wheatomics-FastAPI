@@ -22089,6 +22089,31 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1016/j.cj.2026.10.004"
+  },
+  "10.1111/tpj.71271": {
+   "title": "TaNF-YC4-TaHSFC3B/TabZIP111-TaPOD/TaCYP707A-6D module regulates drought stress response in wheat",
+   "authors": [
+    "Yaning Bu",
+    "Yang Yu",
+    "Fuqiang Niu",
+    "Tianqi Song",
+    "Jianfei Zhou",
+    "Xiling Chang",
+    "Yuxin Wang",
+    "Xinpeng Lei",
+    "Yan Dong",
+    "Hude Mao",
+    "Ling Kang",
+    "Dongsheng Chen",
+    "Xiaoke Zhang"
+   ],
+   "journal": "The Plant Journal",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1111/tpj.71271"
   }
  },
  "title": {
@@ -22213,14 +22238,39 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1016/j.cj.2026.10.004"
+  },
+  "tanf yc4 tahsfc3b tabzip111 tapod tacyp707a 6d module regulates drought stress response in wheat": {
+   "title": "TaNF-YC4-TaHSFC3B/TabZIP111-TaPOD/TaCYP707A-6D module regulates drought stress response in wheat",
+   "authors": [
+    "Yaning Bu",
+    "Yang Yu",
+    "Fuqiang Niu",
+    "Tianqi Song",
+    "Jianfei Zhou",
+    "Xiling Chang",
+    "Yuxin Wang",
+    "Xinpeng Lei",
+    "Yan Dong",
+    "Hude Mao",
+    "Ling Kang",
+    "Dongsheng Chen",
+    "Xiaoke Zhang"
+   ],
+   "journal": "The Plant Journal",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1111/tpj.71271"
   }
  },
  "stats": {
-  "refs": 1733,
-  "unique_doi": 969,
+  "refs": 1734,
+  "unique_doi": 970,
   "no_doi": 0,
-  "doi_with_meta": 968,
-  "doi_verified": 968,
+  "doi_with_meta": 969,
+  "doi_verified": 969,
   "title_with_meta": 0,
   "mismatched": 0
  }
