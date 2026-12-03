@@ -8,7 +8,7 @@ Apache needs no changes and no service restart is required.
 
 | repo source | public URL | notes |
 |---|---|---|
-| `jbrowse.html` | `/jbrowse.html` | V2.0 JBrowse gateway (213 `?data=` links, filter, group chips); citation block still fetches `/cite.html` |
+| `jbrowse.html` | `/jbrowse.html` | V2.0 JBrowse gateway (238 `?data=` links, filter, group chips); citation block still fetches `/cite.html` |
 | `download.html` | `/download.html` | V2.0 download page (uses `/css/about_tracks.png`, `/css/mutant.png`) |
 | `help_contact.html` | `/help/contact.html` | V2.0 contact page |
 | `help_news.html` | `/help/news.html` | V2.0 news page; the feed still loads `/V2.0/news.json` at runtime |
@@ -33,6 +33,25 @@ python3 scripts/deploy_doc_pages.py --only jbrowse download
 
 Each target keeps the replaced file next to it as `<name>.bak-<timestamp>`;
 copy it back to roll back.
+
+## DOI links on the JBrowse gateway
+
+Every assembly card links the DOI of the paper that released that assembly.
+`scripts/audit_jbrowse_dois.py --check` verifies that each anchor is
+`https://doi.org/<DOI>` and that the visible label is the same DOI; it exits 1
+when a card needs repair, and `--fix` rewrites the page in place. Run it after
+adding cards by hand (the integration script's own cards are already canonical)
+and before publishing:
+
+```bash
+python3 scripts/audit_jbrowse_dois.py --check          # gate
+python3 scripts/audit_jbrowse_dois.py --fix            # repair in place
+python3 scripts/audit_jbrowse_dois.py --network        # + Crossref title/year per DOI
+```
+
+Registry-level verification (is the DOI the *right paper* for the material?)
+stays in `scripts/verify_genome_doi.py`.
+
 
 ## The GeneHub result CGI (already installed)
 

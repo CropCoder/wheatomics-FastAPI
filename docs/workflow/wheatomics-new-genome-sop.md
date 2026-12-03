@@ -590,6 +590,18 @@ DOI 写错时站点一切正常，只有用户按页面引用时才暴露。2026
 3. `scripts/verify_genome_doi.py`：全库体检，`--dataset` 单条、`--strict` 当门禁用；报告写 Markdown + JSON。
 4. `cite.html` 三处漏斜杠 DOI（`10.1038s41586…`、`10.1038s41588…`、`10.1093gigascience/…`）已在服务器修正，
    备份 `cite.html.bak-20261124_doi`。
+5. **页面层（2026-12-03 补）**：上面的核查只覆盖库里的 `doi` 字段，`jbrowse.html` 卡片自身的 `<a href>` 曾长期
+   带病上线——4 条 `https:/doi.org/…`（少一个斜杠，浏览器按相对路径 404）、37 条指向 nature.com/cell.com
+   等出版社地址、76 条大麦卡片显示 `10.1126/science.aba5435`（Fhb7 小麦论文）却链到大麦泛基因组论文。
+   现由 `scripts/audit_jbrowse_dois.py` 做门禁（`--check` 退出码 1 表示仍需修）：
+
+   ```bash
+   python3 scripts/audit_jbrowse_dois.py --check    # 只报告；所有卡片 DOI 统一为 https://doi.org/<DOI>
+   python3 scripts/audit_jbrowse_dois.py --fix      # 就地修当前仓库页面
+   python3 scripts/audit_jbrowse_dois.py --network  # 追加 Crossref 标题/年份，人工判断"对不对得上材料"
+   ```
+
+   页面改完按 `app/static/docpages/README.md` 的流程 `deploy_doc_pages.py --only jbrowse` 发布。
 
 **日常用法**：
 
