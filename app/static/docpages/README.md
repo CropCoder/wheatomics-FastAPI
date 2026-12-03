@@ -13,6 +13,7 @@ Apache needs no changes and no service restart is required.
 | `help_contact.html` | `/help/contact.html` | V2.0 contact page |
 | `help_news.html` | `/help/news.html` | V2.0 news page; the feed still loads `/V2.0/news.json` at runtime |
 | `outsitelink.html` | `/outsitelink.html` | V2.0 external links; hero image `/css/wheat.jpeg` |
+| `cite.html` | `/cite.html` | citation fragment (no `<html>` wrapper) fetched by `/jbrowse.html`; also parsed by `rebuild_genome_registry.py` |
 | `agent.html` | `/agent.html` | V2.0 AI Agent (MCP) + REST API overview, copy-ready "How to use the agent" prompt; target of the header "Agent" menu |
 | `genehub_index.html` | `/GeneHub/index.html` | V2.0 GeneHub search page (form + `/api/genes/resolve` mapping table) |
 | `geneDetail.py` | `/cgi-bin/geneDetail.py` | GeneHub gene-result CGI, V2.0 frame; **root-owned target — see below** |
@@ -47,6 +48,13 @@ and before publishing:
 python3 scripts/audit_jbrowse_dois.py --check          # gate
 python3 scripts/audit_jbrowse_dois.py --fix            # repair in place
 python3 scripts/audit_jbrowse_dois.py --network        # + Crossref title/year per DOI
+```
+
+`cite.html` is the "Citing the assemblies" block injected into `/jbrowse.html`;
+its anchors are audited the same way:
+
+```bash
+python3 scripts/audit_jbrowse_dois.py --check --page app/static/docpages/cite.html
 ```
 
 Registry-level verification (is the DOI the *right paper* for the material?)

@@ -45,6 +45,10 @@ PAGES = {
     "contact": ("help_contact.html", DOCROOT / "help" / "contact.html", "Contact page"),
     "news": ("help_news.html", DOCROOT / "help" / "news.html", "News & updates"),
     "outsitelink": ("outsitelink.html", DOCROOT / "outsitelink.html", "External links"),
+    # HTML fragment fetched by /jbrowse.html (and the homepage) at runtime, so
+    # it has no <html> wrapper; kept here because rebuild_genome_registry.py
+    # also parses its "If you use … please cite:" blocks for DOIs.
+    "cite": ("cite.html", DOCROOT / "cite.html", "Citation block fragment"),
     "agent": ("agent.html", DOCROOT / "agent.html", "AI agent & API access"),
     "genehub_index": ("genehub_index.html", DOCROOT / "GeneHub" / "index.html", "GeneHub search page"),
     "genehub_result": ("geneDetail.py", CGI_BIN / "geneDetail.py", "GeneHub result CGI"),

@@ -22,6 +22,10 @@ all of the classes below:
                   is known (see DOI_OVERRIDES)
   missing-doi     "DOI not listed" although genome_registry.doi has one
 
+The same page also injects ``/cite.html`` (the "Citing the assemblies"
+block), a fragment whose anchors carry the same DOI labels; run the script
+with ``--page app/static/docpages/cite.html`` to audit that file too.
+
 This is the *link* layer.  The *content* layer — is that DOI the right paper
 for this material? — is covered by ``scripts/verify_genome_doi.py``, which
 audits ``genome_registry`` against Crossref; a page can be perfectly
@@ -71,6 +75,10 @@ DOI_OVERRIDES: dict[str, str] = {
 PREPRINT_PREFIXES = ("10.1101/", "10.21203/", "10.26434/", "10.64898/", "10.31234/")
 
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s\"'<>]+")
+ANCHOR_RE = re.compile(
+    r'<a\b(?P<attrs>[^>]*?)href="(?P<href>[^"]*)"(?P<after>[^>]*)>(?P<text>.*?)</a>',
+    re.S,
+)
 CARD_RE = re.compile(
     r'(?P<indent>[ \t]*)<article class="asm-card" data-search="(?P<search>[^"]*)">'
     r"(?P<body>.*?)</article>",
@@ -89,6 +97,7 @@ DESCRIPTIONS = {
     "preprint": "preprint DOI (published version may exist)",
     "missing-doi": "no DOI although DOI_OVERRIDES / registry know one",
     "score": "data-search carries a stale DOI",
+    "anchor": "citation anchor is not https://doi.org/<DOI> or its label is stale",
 }
 
 
@@ -162,6 +171,75 @@ def normalize_search(search: str, doi: str | None, href: str = "") -> str:
         # DOI searchable by both spellings the other cards use.
         out.extend([f"doi:{doi}", f"https://doi.org/{doi}"])
     return " ".join(out)
+
+
+
+
+def _fix_citation_anchors(page: str, findings: list[dict]) -> str:
+    """Canonicalize DOI anchors outside the assembly cards (cite.html).
+
+    The href wins over the visible label: in every mismatch seen in production
+    the link pointed at the right paper and the label was stale (an einkorn
+    citation labelled with the Kenong 9204 DOI, a GENETICS citation labelled
+    with its bioRxiv preprint).  A malformed href DOI such as
+    ``doi.org/101101/gr…`` is the exception — there the label is the only
+    trustworthy source.
+    """
+
+    def fix_anchor(match: re.Match) -> str:
+        attrs, href, after, text = (
+            match.group("attrs"),
+            match.group("href"),
+            match.group("after"),
+            match.group("text"),
+        )
+        if "?data=" in href or "asm-name" in attrs:
+            return match.group(0)  # JBrowse dataset title link, not a DOI
+        flat = plain(text)
+        href_doi = first_doi(href)
+        text_doi = first_doi(flat)
+        if href.startswith("https://doi.org/") and href_doi:
+            doi = href_doi
+        elif href_doi:
+            doi = href_doi
+        elif text_doi:
+            doi = text_doi
+        else:
+            if not text_doi and "doi" not in href.lower() and "doi" not in flat.lower():
+                return match.group(0)  # not a DOI link at all
+            findings.append(
+                {
+                    "dataset": href[:48],
+                    "label": flat[:40],
+                    "kinds": ["anchor"],
+                    "href": href,
+                    "text": flat,
+                    "doi": None,
+                    "notes": ["no well-formed DOI on either side"],
+                    "blocking": False,
+                }
+            )
+            return match.group(0)
+        new_href = f"https://doi.org/{doi}"
+        new_text = f"doi:{doi}"
+        if href == new_href and flat == new_text:
+            return match.group(0)
+        findings.append(
+            {
+                "dataset": doi,
+                "label": flat[:40],
+                "kinds": ["anchor"],
+                "href": href,
+                "text": flat,
+                "doi": doi,
+                "notes": [f"label showed {text_doi}"] if text_doi and text_doi != doi else [],
+                "blocking": True,
+            }
+        )
+        return f'<a{attrs}href="{new_href}"{after}>{new_text}</a>'
+
+    return ANCHOR_RE.sub(fix_anchor, page)
+
 
 
 def audit(page: str) -> tuple[str, list[dict]]:
@@ -245,7 +323,9 @@ def audit(page: str) -> tuple[str, list[dict]]:
         head = f'{indent}<article class="asm-card" data-search="{new_search}">'
         return head + new_body + "</article>"
 
-    return CARD_RE.sub(fix_card, page), findings
+    updated = CARD_RE.sub(fix_card, page)
+    updated = _fix_citation_anchors(updated, findings)
+    return updated, findings
 
 
 def resolve_dois(dois: list[str]) -> dict[str, dict]:
@@ -302,12 +382,15 @@ def main() -> int:
     updated, findings = audit(original)
 
     cards = len(CARD_RE.findall(original))
-    print(f"{path}: {cards} assembly cards")
+    if cards:
+        print(f"{path}: {cards} assembly cards")
+    else:
+        print(f"{path}: no assembly cards (auditing citation anchors)")
 
     blocking = [f for f in findings if f["blocking"]]
     warnings = [f for f in findings if not f["blocking"]]
     if blocking:
-        print(f"\n{len(blocking)} card(s) with a repairable DOI link:")
+        print(f"\n{len(blocking)} link(s) with a repairable DOI:")
         width = max(len(f["dataset"]) for f in blocking) + 2
         for f in blocking:
             print(f"  {f['dataset']:<{width}} {f['label'][:40]:40} {', '.join(f['kinds'])}")
@@ -318,7 +401,7 @@ def main() -> int:
         print("all DOI links canonical")
 
     if warnings:
-        print(f"\n{len(warnings)} card(s) need a human (no DOI known yet):")
+        print(f"\n{len(warnings)} link(s) need a human (no DOI known yet):")
         width = max(len(f["dataset"]) for f in warnings) + 2
         for f in warnings:
             print(f"  {f['dataset']:<{width}} {f['label'][:40]:40} {', '.join(f['kinds'])}")

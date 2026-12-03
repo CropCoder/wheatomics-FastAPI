@@ -601,7 +601,13 @@ DOI 写错时站点一切正常，只有用户按页面引用时才暴露。2026
    python3 scripts/audit_jbrowse_dois.py --network  # 追加 Crossref 标题/年份，人工判断"对不对得上材料"
    ```
 
-   页面改完按 `app/static/docpages/README.md` 的流程 `deploy_doc_pages.py --only jbrowse` 发布。
+   同一页面注入的引文块 `/cite.html` 也一样坏：13 条里 2 条 `https:/doi.org`（少斜杠）、1 条
+   `doi.org/101101/gr…`（前缀写成 101101）、1 条 biomedcentral 域名少斜杠、2 条显示 DOI 与链接 DOI
+   不一致（einkorn 卡片显示 Kenong 的 DOI、GENETICS 论文显示其 bioRxiv 预印本）、6 条出版社地址。
+   `cite.html` 已首次纳入仓库（`app/static/docpages/cite.html`，`deploy_doc_pages.py` 的 `cite` 目标），
+   以后只在仓库改，别再直接编辑 `/var/www/html/cite.html`。
+
+   页面改完按 `app/static/docpages/README.md` 的流程发布：`deploy_doc_pages.py --only jbrowse cite`。
 
 **日常用法**：
 
