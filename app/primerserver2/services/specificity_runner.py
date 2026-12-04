@@ -537,12 +537,18 @@ def run(
             out_file = future.result()
             filter_file = Path(f"{out_file}.filterlength")
             hits = parse_blast_outfmt6(out_file.read_text(encoding="utf-8").splitlines())
+            # Cap the raw pair list before sequence retrieval. A repetitive
+            # genome (KN9204 chrUn, for example) can yield tens of thousands
+            # of pairs; retrieving all of them is pointless because the report
+            # stops at max_report_amplicon per group/db. Keep a generous
+            # multiple so the post-hoc Tm/3'-end filters still have material.
             pairs = pair_amplicons(
                 hits,
                 group_for_query,
                 db_name,
                 params.size_start,
                 params.size_stop,
+                max_pairs_per_group=max(100, params.max_report_amplicon * 20),
             )
             write_filterlength(filter_file, pairs)
             all_pairs.extend(pairs)

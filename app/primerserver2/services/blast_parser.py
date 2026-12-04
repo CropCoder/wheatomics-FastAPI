@@ -68,6 +68,7 @@ def pair_amplicons(
     db_name: str,
     size_start: int,
     size_stop: int,
+    max_pairs_per_group: int = 0,
 ) -> List[AmpliconPair]:
     """Pair plus-strand and minus-strand hits into candidate amplicons.
 
@@ -90,10 +91,13 @@ def pair_amplicons(
         pos_map.setdefault(pos, []).append(hit)
 
     pairs: List[AmpliconPair] = []
+    group_counts: Dict[str, int] = {}
     for group, target_map in grouped.items():
         for target, pos_map in target_map.items():
             positions = sorted(pos_map.keys())
             for i, pos in enumerate(positions):
+                if max_pairs_per_group > 0 and group_counts.get(group, 0) >= max_pairs_per_group:
+                    break
                 for plus_hit in pos_map[pos]:
                     if plus_hit.strand != "plus":
                         continue
@@ -127,6 +131,7 @@ def pair_amplicons(
                                     minus_qe=minus_hit.qend,
                                 )
                             )
+                            group_counts[group] = group_counts.get(group, 0) + 1
     return pairs
 
 
