@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, TextIO, Tuple
 
 from .blast_parser import AmpliconPair, pair_amplicons, parse_blast_outfmt6, write_filterlength
-from .fasta_utils import faidx_fetch, normalize_region
+from .fasta_utils import faidx_fetch, normalize_region, parse_fai
 from .progress import log_progress, set_progress_file
 from .thermo import complement, nn_tm, reverse_complement
 
@@ -193,16 +193,32 @@ def retrieve_regions_for_amplicons(
     retrieve_region_data: Dict[str, List[Tuple[str, str, str, int, int, int, int]]] = {}
     unique_regions: set = set()
 
+    # BLAST databases are not always built from the same FASTA headers as the
+    # .fai next to them: KN9204 stores lowercase chr1A_KN9204 in the BLAST
+    # index but Chr1A_KN9204 in the .fai. samtools is case-sensitive, so a
+    # lowercase BLAST target made every retrieval fall back to one blastdbcmd
+    # process per amplicon (tens of thousands for repetitive genomes).
+    # Canonicalize the target to the .fai spelling once; the batch samtools
+    # path then works and the job finishes in seconds instead of hours.
+    fai_names: Dict[str, str] = {}
+    fai_path = Path(f"{db}.fai")
+    if fai_path.is_file():
+        try:
+            fai_names = {name.casefold(): name for name in parse_fai(fai_path)}
+        except OSError:
+            fai_names = {}
+
     for p in pairs:
         left_len = len(query_seqs[p.plus_query])
         right_len = len(query_seqs[p.minus_query])
+        target = fai_names.get(p.target.casefold(), p.target)
 
         if allow_partial:
             # Use the actual BLAST-aligned spans.  A terminal mismatch is often
             # left out of the HSP (qend < primer length), so the legacy full
             # primer-length extension would fetch a region of the wrong size.
-            left_region = normalize_region(f"{p.target}:{p.plus_ts}-{p.plus_te}")
-            right_region = normalize_region(f"{p.target}:{p.minus_te}-{p.minus_ts}")
+            left_region = normalize_region(f"{target}:{p.plus_ts}-{p.plus_te}")
+            right_region = normalize_region(f"{target}:{p.minus_te}-{p.minus_ts}")
         else:
             # End-filling coordinates from Perl code
             select_ts = p.plus_ts - p.plus_qs + 1
@@ -213,8 +229,8 @@ def retrieve_regions_for_amplicons(
             if select_ts < 0 or select_next_ts < 0:
                 continue
 
-            left_region = normalize_region(f"{p.target}:{select_ts}-{select_te}")
-            right_region = normalize_region(f"{p.target}:{select_next_ts}-{select_next_te}")
+            left_region = normalize_region(f"{target}:{select_ts}-{select_te}")
+            right_region = normalize_region(f"{target}:{select_next_ts}-{select_next_te}")
 
         key = (p.db_name, p.plus_query)
         retrieve_region_data.setdefault(key, []).append(
