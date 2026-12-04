@@ -22114,6 +22114,34 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1111/tpj.71271"
+  },
+  "10.1038/s41588-026-02850-1": {
+   "title": "An ancient fusion gene harboring kinase and transcription factor domains confers stem rust resistance in wheat",
+   "authors": [
+    "Jason D. Zurn",
+    "Ural Yunusbaev",
+    "Yan Li",
+    "Yuanwen Guo",
+    "Fei He",
+    "Wei Wang",
+    "Andres Salcedo",
+    "Monica Fernandez de Soto",
+    "John Fellers",
+    "István Molnár",
+    "Jaroslav Doležel",
+    "Steven Xu",
+    "Alina Akhunova",
+    "Harold Trick",
+    "Matthew Rouse",
+    "Eduard Akhunov"
+   ],
+   "journal": "Nature Genetics",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41588-026-02850-1"
   }
  },
  "title": {
@@ -22263,14 +22291,42 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1111/tpj.71271"
+  },
+  "an ancient fusion gene harboring kinase and transcription factor domains confers stem rust resistance in wheat": {
+   "title": "An ancient fusion gene harboring kinase and transcription factor domains confers stem rust resistance in wheat",
+   "authors": [
+    "Jason D. Zurn",
+    "Ural Yunusbaev",
+    "Yan Li",
+    "Yuanwen Guo",
+    "Fei He",
+    "Wei Wang",
+    "Andres Salcedo",
+    "Monica Fernandez de Soto",
+    "John Fellers",
+    "István Molnár",
+    "Jaroslav Doležel",
+    "Steven Xu",
+    "Alina Akhunova",
+    "Harold Trick",
+    "Matthew Rouse",
+    "Eduard Akhunov"
+   ],
+   "journal": "Nature Genetics",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41588-026-02850-1"
   }
  },
  "stats": {
-  "refs": 1734,
-  "unique_doi": 970,
+  "refs": 1735,
+  "unique_doi": 971,
   "no_doi": 0,
-  "doi_with_meta": 969,
-  "doi_verified": 969,
+  "doi_with_meta": 970,
+  "doi_verified": 970,
   "title_with_meta": 0,
   "mismatched": 0
  }
