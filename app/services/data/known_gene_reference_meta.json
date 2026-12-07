@@ -22183,6 +22183,34 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41467-026-76091-5"
+  },
+  "10.1126/sciadv.aef4700": {
+   "title": "Direct avirulence effector-receptor interaction confers wheat immunity against insects",
+   "authors": [
+    "Subhashree Subramanyam",
+    "Anupama Joshi",
+    "Jill A. Nemacheck",
+    "Nagesh Sardesai",
+    "Leonor C. Boavida",
+    "Ahmed Faik",
+    "Matrika Bhattarai",
+    "Giovanna T.S. Moreira",
+    "Veerendra Sharma",
+    "Harold N. Trick",
+    "Israel Arellano",
+    "Michael V. Kolomiets",
+    "Vijay Tiwari",
+    "Nidhi Rawat",
+    "Jeffrey J. Stuart",
+    "Bikram S. Gill"
+   ],
+   "journal": "Science Advances",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1126/sciadv.aef4700"
   }
  },
  "title": {
@@ -22401,14 +22429,42 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41467-026-76091-5"
+  },
+  "direct avirulence effector receptor interaction confers wheat immunity against insects": {
+   "title": "Direct avirulence effector-receptor interaction confers wheat immunity against insects",
+   "authors": [
+    "Subhashree Subramanyam",
+    "Anupama Joshi",
+    "Jill A. Nemacheck",
+    "Nagesh Sardesai",
+    "Leonor C. Boavida",
+    "Ahmed Faik",
+    "Matrika Bhattarai",
+    "Giovanna T.S. Moreira",
+    "Veerendra Sharma",
+    "Harold N. Trick",
+    "Israel Arellano",
+    "Michael V. Kolomiets",
+    "Vijay Tiwari",
+    "Nidhi Rawat",
+    "Jeffrey J. Stuart",
+    "Bikram S. Gill"
+   ],
+   "journal": "Science Advances",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1126/sciadv.aef4700"
   }
  },
  "stats": {
-  "refs": 1736,
-  "unique_doi": 972,
+  "refs": 1737,
+  "unique_doi": 973,
   "no_doi": 0,
-  "doi_with_meta": 971,
-  "doi_verified": 971,
+  "doi_with_meta": 972,
+  "doi_verified": 972,
   "title_with_meta": 0,
   "mismatched": 0
  }
