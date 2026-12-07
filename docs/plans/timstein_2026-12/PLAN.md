@@ -33,3 +33,12 @@
 - G3：`add_wheat_genome.sh Triticum_aestivum_Timstein <dir> AABBDD`（运行中）
 - G4：`finish_genome_integration.sh AABBDD Triticum_aestivum_Timstein 10.1038/s41597-026-07930-9 ...`
 - News：待 G4 后统一公告
+
+## 完成记录（2026-12-07）
+- **G3 成功**：`[SUCCESS] Triticum_aestivum_Timstein 全部完成`，完成时间 2026-12-07 23:07
+  - 产物：`.genome` 14.68 GB、`.add_Description.{cds,pep}`、`.add_eggnog_ChineseSpring02G.gff3`、miniprot GFF3
+- **G4 成功**：11 步 0 失败（Genefunc 129,211 行、JBrowse 卡片、BLAST 库、alias、API、分类 `Hexaploid wheat`）
+- **registry**：`AABBDD_Triticum_aestivum_Timstein`；DOI 10.1038/s41597-026-07930-9；Scientific Data 2026；gene_count 105,381；chromosome_count 21
+- **species 钉死**：rebuild 的修正映射新增 `species` 字段支持，Timstein 固定为 `Triticum aestivum`（commit `40e9689`）
+- **news**：2026-12-07 已发布；公网 `news.json` 48 条，含 Timstein
+- 平台计数：351 个基因组 / 248 JBrowse / 249 gene_function
