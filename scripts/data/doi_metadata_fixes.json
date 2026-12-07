@@ -909,5 +909,8 @@
  },
  "fangenome_final": {
   "notes": "疑似占位记录（无数据、无 DOI）；建议确认后删除"
+ },
+ "AABBDD_Triticum_aestivum_Timstein": {
+  "species": "Triticum aestivum"
  }
 }
