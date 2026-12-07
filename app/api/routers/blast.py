@@ -376,7 +376,7 @@ DB_CLASSIFICATION = [
             "nc4", "mzm", "kf11", "hd6172", "cm42", "bj8",
             "amn", "abo", "zm16", "zm22", "zm366",
             "multiovary", "z8425b", "ym33",
-            "jin50", "jm44", "sumai3", "nc99bgtag11", "keumkang",
+            "jin50", "jm44", "sumai3", "nc99bgtag11", "keumkang", "timstein",
             "triticum_aestivum_alchemy",
             # scaffold-assembly cultivars whose registry row has no ploidy/species
             "paragon", "robigus", "weebill", "cadenza", "claire",
@@ -483,6 +483,54 @@ def _classify_db(db_name: str) -> str:
 # makeblastdb, so 1h is safe and avoids re-scanning the directory per request.
 _DB_LIST_CACHE: dict[str, tuple[float, list[str]]] = {}
 _DB_LIST_TTL_SECONDS = 3600.0
+
+# Explicitly hidden registry assemblies (visible=0) must not be advertised as
+# BLAST targets either.  Cache this small lookup so listing thousands of BLAST
+# databases does not add a MySQL round-trip on every request.
+_HIDDEN_BLAST_CACHE: dict[str, object] = {"ts": 0.0, "bases": frozenset()}
+_HIDDEN_BLAST_TTL_SECONDS = 60.0
+
+
+def _hidden_registry_blast_bases() -> frozenset[str]:
+    """BLAST DB base names/aliases belonging to ``genome_registry.visible=0`` rows."""
+    now = _time.time()
+    cached = _HIDDEN_BLAST_CACHE
+    if cached["bases"] and now - float(cached["ts"] or 0) < _HIDDEN_BLAST_TTL_SECONDS:
+        return cached["bases"]  # type: ignore[return-value]
+    bases: set[str] = set()
+    try:
+        with mysql_cursor(settings.DB_LITERATURE) as cursor:
+            cursor.execute(
+                "SELECT dataset_id, blast_genome_db, blast_cds_db, blast_pep_db "
+                "FROM genome_registry WHERE visible=0"
+            )
+            for row in cursor.fetchall():
+                for key in ("dataset_id", "blast_genome_db", "blast_cds_db", "blast_pep_db"):
+                    value = (row.get(key) or "").strip()
+                    if value:
+                        bases.add(value)
+    except Exception:
+        # Never hide the whole picker because the registry is temporarily down.
+        bases = set()
+    cached["ts"] = now
+    cached["bases"] = frozenset(bases)
+    return cached["bases"]  # type: ignore[return-value]
+
+
+def _is_hidden_blast_db(db_name: str, hidden_bases: frozenset[str]) -> bool:
+    """Whether a BLAST database belongs to a registry row hidden from the site."""
+    if not hidden_bases:
+        return False
+    base, _kind, _chrom = _db_base_kind_chromosome(db_name)
+    candidates = {db_name, base}
+    for candidate in list(candidates):
+        for hidden in hidden_bases:
+            if candidate == hidden:
+                return True
+            # Mianyang.cds / AABBDD_Mianyang.genome style aliases
+            if candidate.startswith(hidden + ".") or candidate.startswith(hidden + "_"):
+                return True
+    return False
 
 # blast 输出格式（outfmt 6 的列）
 def _program_db_type(program: str) -> str:
@@ -771,6 +819,12 @@ async def list_databases(
     # Sequence-retrieval-only aggregate DBs are not valid BLAST targets.
     prot_dbs = [d for d in prot_dbs if d not in HIDDEN_BLAST_DBS]
     nuc_dbs = [d for d in nuc_dbs if d not in HIDDEN_BLAST_DBS]
+    # Genomes explicitly hidden in the registry (unpublished datasets) must
+    # disappear from the public BLAST picker too.
+    hidden_bases = _hidden_registry_blast_bases()
+    if hidden_bases:
+        prot_dbs = [d for d in prot_dbs if not _is_hidden_blast_db(d, hidden_bases)]
+        nuc_dbs = [d for d in nuc_dbs if not _is_hidden_blast_db(d, hidden_bases)]
     # ---- 按分类组织（供 AI agent 选择数据库时参考） ----
     all_dbs = prot_dbs + nuc_dbs
     level_map = _assembly_level_map()
