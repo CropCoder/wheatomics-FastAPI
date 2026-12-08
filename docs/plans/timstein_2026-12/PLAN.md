@@ -42,3 +42,13 @@
 - **species 钉死**：rebuild 的修正映射新增 `species` 字段支持，Timstein 固定为 `Triticum aestivum`（commit `40e9689`）
 - **news**：2026-12-07 已发布；公网 `news.json` 48 条，含 Timstein
 - 平台计数：351 个基因组 / 248 JBrowse / 249 gene_function
+
+## TE（Repeat）轨道（2026-12-08）
+- 来源：figshare `10.6084/m9.figshare.31633780` 的 `Timstein_TEs.gff3.zip`（122.57 MB）
+  - figshare 被 WAF 拦截，用 ego-browser 通过浏览器下载事件取得（file id 62733808）
+- 内容：`clariTE` 注释，**4,601,227 个 repeat_region**，21 条染色体；seqid `1A` → `Chr1A`
+- 转换：JBrowse 1.12.3 GFF3Tabix 只支持 TBI（≤512 Mb），小麦染色体超限；改用
+  `flatfile-to-json.pl` 生成 NCList（conda perl），产出 `tracks/TE` **769 MB**
+- trackList.json 增加 `TE`（key=TE, category=Repeats, NCList）；`jbrowse_meta` 已重新导入
+- 浏览器验证：Chr1A:74–86 kb 正常显示 `RLG_famc1.2` 等 TE 特征
+- 原始 `TE.gff.gz`/`.csi` 与中间 `TE.simple.gff3` 已清理；`trackList.json.bak-20261208` 为回滚备份
