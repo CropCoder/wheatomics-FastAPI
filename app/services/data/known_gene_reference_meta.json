@@ -22242,6 +22242,31 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41477-026-02476-5"
+  },
+  "10.1038/s41467-026-77720-9": {
+   "title": "The hijacking of a wheat Exo70-like protein by a fungal pathogen triggers disease",
+   "authors": [
+    "Gurminder Singh",
+    "Katherine L. D. Running",
+    "Zengcui Zhang",
+    "Sudeshi Seneviratne",
+    "Krishna Acharya",
+    "Tiana M. Roth",
+    "Amanda R. Peters Haugrud",
+    "Agnes Szabo-Hever",
+    "Pooja Kumari",
+    "Phillip E. McClean",
+    "Zhaohui Liu",
+    "Shengming Yang",
+    "Justin D. Faris"
+   ],
+   "journal": "Nature Communications",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41467-026-77720-9"
   }
  },
  "title": {
@@ -22519,14 +22544,39 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41477-026-02476-5"
+  },
+  "the hijacking of a wheat exo70 like protein by a fungal pathogen triggers disease": {
+   "title": "The hijacking of a wheat Exo70-like protein by a fungal pathogen triggers disease",
+   "authors": [
+    "Gurminder Singh",
+    "Katherine L. D. Running",
+    "Zengcui Zhang",
+    "Sudeshi Seneviratne",
+    "Krishna Acharya",
+    "Tiana M. Roth",
+    "Amanda R. Peters Haugrud",
+    "Agnes Szabo-Hever",
+    "Pooja Kumari",
+    "Phillip E. McClean",
+    "Zhaohui Liu",
+    "Shengming Yang",
+    "Justin D. Faris"
+   ],
+   "journal": "Nature Communications",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41467-026-77720-9"
   }
  },
  "stats": {
-  "refs": 1738,
-  "unique_doi": 974,
+  "refs": 1739,
+  "unique_doi": 975,
   "no_doi": 0,
-  "doi_with_meta": 973,
-  "doi_verified": 973,
+  "doi_with_meta": 974,
+  "doi_verified": 974,
   "title_with_meta": 0,
   "mismatched": 0
  }
