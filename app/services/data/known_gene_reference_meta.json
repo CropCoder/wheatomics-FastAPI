@@ -22267,6 +22267,25 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41467-026-77720-9"
+  },
+  "10.1038/s41477-026-02468-5": {
+   "title": "Engineering unreduced clonal gametes and parthenogenesis towards apomixis in barley",
+   "authors": [
+    "Alexander Mahlandt",
+    "Dipesh Kumar Singh",
+    "Alexandra Kalde",
+    "Imtiyaz Khanday",
+    "Ivan F. Acosta",
+    "Hernán López",
+    "Raphael Mercier"
+   ],
+   "journal": "Nature Plants",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41477-026-02468-5"
   }
  },
  "title": {
@@ -22569,14 +22588,33 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41467-026-77720-9"
+  },
+  "engineering unreduced clonal gametes and parthenogenesis towards apomixis in barley": {
+   "title": "Engineering unreduced clonal gametes and parthenogenesis towards apomixis in barley",
+   "authors": [
+    "Alexander Mahlandt",
+    "Dipesh Kumar Singh",
+    "Alexandra Kalde",
+    "Imtiyaz Khanday",
+    "Ivan F. Acosta",
+    "Hernán López",
+    "Raphael Mercier"
+   ],
+   "journal": "Nature Plants",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41477-026-02468-5"
   }
  },
  "stats": {
-  "refs": 1739,
-  "unique_doi": 975,
+  "refs": 1743,
+  "unique_doi": 976,
   "no_doi": 0,
-  "doi_with_meta": 974,
-  "doi_verified": 974,
+  "doi_with_meta": 975,
+  "doi_verified": 975,
   "title_with_meta": 0,
   "mismatched": 0
  }
