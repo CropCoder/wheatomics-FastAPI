@@ -40,12 +40,13 @@
   .gene-table tr.query-row td:first-child::before { content: "★ "; color: var(--wheat); }
   .gene-table tr:hover { background: #f1f8f2; }
 </style>
+<link rel="stylesheet" href="/api/v2shell/tool-hero.css">
 </head>
 <body>
 <div id="v2-shell-header"></div>
 
 <main id="main-content">
-  <section class="news-hero">
+  <section class="news-hero tool-hero" style="--field: url('/api/v2shell/img/heroes/neighborhood.webp')">
     <div class="container news-hero-inner">
       <div>
         <p class="news-kicker">WheatOmics 2.0 · Synteny tool</p>
@@ -57,7 +58,6 @@
           <span class="news-stat">Multi-genome view</span>
         </div>
       </div>
-      <div class="news-hero-mark" aria-hidden="true"><svg class="icon"><use href="#i-nodes"/></svg></div>
     </div>
   </section>
 

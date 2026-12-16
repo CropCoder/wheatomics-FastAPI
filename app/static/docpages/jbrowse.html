@@ -53,12 +53,13 @@
       .asm-grid { grid-template-columns: 1fr; }
     }
   </style>
+<link rel="stylesheet" href="/api/v2shell/tool-hero.css">
 </head>
 <body>
   <div id="v2-shell-header"></div>
 
   <main id="main-content">
-    <section class="news-hero">
+    <section class="news-hero tool-hero" style="--field: url('/api/v2shell/img/heroes/jbrowse.webp'); --horizon: 40%">
       <div class="container news-hero-inner">
         <div>
           <p class="news-kicker">WheatOmics 2.0 · Genome browser</p>
@@ -70,7 +71,6 @@
             <span class="news-stat">Track-level help</span>
           </div>
         </div>
-        <div class="news-hero-mark" aria-hidden="true"><svg class="icon"><use href="#i-chromosome"/></svg></div>
       </div>
     </section>
 

@@ -1,0 +1,55 @@
+/* Each tool supplies its own --field. Keep the picture clear of the copy. */
+.tool-hero {
+  background: linear-gradient(90deg, #fbfdfb 0%, rgba(251,253,251,.96) 28%,
+              rgba(251,253,251,.88) 48%, rgba(251,253,251,.42) 58%,
+              rgba(251,253,251,0) 69%),
+              var(--field) center var(--horizon, 50%) / cover no-repeat #eef5ec;
+}
+
+.tool-hero::before { opacity: .28; }
+.tool-hero .news-hero-inner {
+  grid-template-columns: minmax(0, 50%);
+  padding-block: 20px;
+}
+.tool-hero .news-kicker { color: #086e47; }
+.tool-hero .news-title { overflow-wrap: anywhere; }
+.tool-hero .news-stat { background: rgba(255,255,255,.88); }
+
+/* Two older tool pages have their own header layouts. */
+header.tool-hero { color: #033f2d; }
+header.tool-hero p { color: #42584d; }
+header.tool-hero nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 14px;
+  background: rgba(255,255,255,.93);
+  border-radius: 12px;
+}
+header.tool-hero a { margin: 0; color: #07583d; }
+.page-title-wrap.tool-hero { padding: 18px; margin-bottom: 16px; }
+.page-title-wrap.tool-hero p { max-width: 50%; margin: 0; }
+
+@media (max-width: 1100px) {
+  .tool-hero {
+    background-image: linear-gradient(90deg, #fbfdfb, rgba(251,253,251,.91) 58%,
+                      rgba(251,253,251,0) 82%), var(--field);
+  }
+  .tool-hero .news-hero-inner { grid-template-columns: minmax(0, 60%); }
+  .page-title-wrap.tool-hero p { max-width: 60%; }
+}
+
+@media (max-width: 760px) {
+  .tool-hero {
+    --strip: clamp(66px, 18vw, 105px);
+    background-image: linear-gradient(#fbfdfb calc(100% - var(--strip) - 32px), rgba(251,253,251,.96) calc(100% - var(--strip)),
+                      rgba(251,253,251,0) calc(100% - var(--strip) * .25)), var(--field);
+    /* Center the 3:1 photo in the strip, including the extra crop on tablets. */
+    background-position: center, center bottom calc(var(--strip) * .42 - 16.667vw);
+    background-size: cover, 100% auto;
+    padding-bottom: var(--strip);
+  }
+  .tool-hero .news-hero-inner { grid-template-columns: minmax(0, 1fr); padding-block: 16px 0; }
+  .page-title-wrap.tool-hero { padding-bottom: var(--strip); }
+  .page-title-wrap.tool-hero p { max-width: none; }
+}

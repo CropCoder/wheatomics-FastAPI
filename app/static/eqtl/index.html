@@ -24,12 +24,13 @@
   .plot-card .plot-title { font-family: var(--display); font-weight: 750; font-size: 16px; color: var(--forest-deep); margin-bottom: 4px; }
   .plot-card .plot-desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 </style>
+<link rel="stylesheet" href="/api/v2shell/tool-hero.css">
 </head>
 <body>
 <div id="v2-shell-header"></div>
 
 <main id="main-content">
-  <section class="news-hero">
+  <section class="news-hero tool-hero" style="--field: url('/api/v2shell/img/heroes/eqtl.webp'); --horizon: 42%">
     <div class="container news-hero-inner">
       <div>
         <p class="news-kicker">WheatOmics 2.0 · Expression genetics</p>
@@ -41,7 +42,6 @@
           <span class="news-stat">Instant lookup</span>
         </div>
       </div>
-      <div class="news-hero-mark" aria-hidden="true"><svg class="icon"><use href="#i-chart"/></svg></div>
     </div>
   </section>
 

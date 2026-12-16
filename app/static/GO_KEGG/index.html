@@ -62,12 +62,13 @@
   .sub-row code { background: #e4efe7; color: var(--forest-deep); padding: 2px 8px; border-radius: 5px; margin: 2px; display: inline-block; font-size: 11px; font-family: var(--utility); }
   .no-data { text-align: center; color: var(--muted); padding: 30px; font-style: italic; font-size: 13px; }
 </style>
+<link rel="stylesheet" href="/api/v2shell/tool-hero.css">
 </head>
 <body>
 <div id="v2-shell-header"></div>
 
 <main id="main-content">
-  <section class="news-hero">
+  <section class="news-hero tool-hero" style="--field: url('/api/v2shell/img/heroes/gokegg.webp')">
     <div class="container news-hero-inner">
       <div>
         <p class="news-kicker">WheatOmics 2.0 · Functional enrichment</p>
@@ -79,7 +80,6 @@
           <span class="news-stat">BH FDR correction</span>
         </div>
       </div>
-      <div class="news-hero-mark" aria-hidden="true"><svg class="icon"><use href="#i-flask"/></svg></div>
     </div>
   </section>
 

@@ -45,12 +45,13 @@
     .form-inline { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   }
 </style>
+<link rel="stylesheet" href="/api/v2shell/tool-hero.css">
 </head>
 <body>
 <div id="v2-shell-header"></div>
 
 <main id="main-content">
-  <section class="news-hero">
+  <section class="news-hero tool-hero" style="--field: url('/api/v2shell/img/heroes/wheatpsp.webp')">
     <div class="container news-hero-inner">
       <div>
         <p class="news-kicker">WheatOmics 2.0 · Protein biophysics</p>
@@ -63,7 +64,6 @@
           <span class="news-stat">TSV downloads</span>
         </div>
       </div>
-      <div class="news-hero-mark" aria-hidden="true"><svg class="icon"><use href="#i-flask"/></svg></div>
     </div>
   </section>
 

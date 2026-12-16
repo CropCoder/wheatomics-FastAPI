@@ -1098,28 +1098,6 @@
     .ext-empty.visible { display: block; }
     @media (max-width: 760px) { .ext-grid { grid-template-columns: 1fr; } .ext-toolbar { align-items: stretch; } .ext-search { width: 100%; } }
 
-    /* ==================== External Links hero wheat photo ==================== */
-    .news-hero {
-      background-image:
-        linear-gradient(90deg, rgba(251,253,251,.97) 0%, rgba(251,253,251,.92) 30%, rgba(251,253,251,.66) 46%, rgba(251,253,251,.18) 56%, rgba(251,253,251,0) 65%, rgba(251,253,251,0) 100%),
-        url('/css/wheat.jpeg');
-      background-position: center, center 58%;
-      background-size: cover, cover;
-      background-repeat: no-repeat;
-    }
-    .news-hero::before { opacity: .28; }
-    @media (max-width: 760px) {
-      .news-hero {
-        background-image:
-          linear-gradient(180deg, rgba(251,253,251,.96) 0%, rgba(251,253,251,.90) 60%, rgba(248,251,248,.82) 100%),
-          url('/css/wheat.jpeg');
-        background-position: center, center 62%;
-      }
-    }
-
-  
-    .news-hero-inner { grid-template-columns: 1fr; }
-
     /* ==================== wheatPTM tool page ==================== */
     .ptm-page { padding-top: 6px; }
     .ptm-page .section-kicker { color: var(--muted); }
@@ -1339,6 +1317,7 @@
   transform: none;
 }
 </style>
+<link rel="stylesheet" href="/api/v2shell/tool-hero.css">
 </head>
 <body>
 
@@ -1459,7 +1438,7 @@
     </header>
 
   <main id="main-content">
-    <section class="news-hero">
+    <section class="news-hero tool-hero" style="--field: url('/api/v2shell/img/heroes/wheatptm.webp'); --horizon: 38%">
       <div class="container news-hero-inner">
         <div>
           <p class="news-kicker">WheatOmics 2.0 · Analysis tool</p>
