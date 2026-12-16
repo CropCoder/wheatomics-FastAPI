@@ -22286,6 +22286,26 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41477-026-02468-5"
+  },
+  "10.1038/s41477-026-02477-4": {
+   "title": "Manipulating pollination timing modulates BABY BOOM-mediated parthenogenesis in wheat",
+   "authors": [
+    "Shuwei Guo",
+    "Zilin Liu",
+    "Hongshuo Wang",
+    "Zihao Li",
+    "Tongzheng Yan",
+    "Shaojiang Chen",
+    "Chenxu Liu",
+    "Xiaolong Qi"
+   ],
+   "journal": "Nature Plants",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41477-026-02477-4"
   }
  },
  "title": {
@@ -22607,14 +22627,34 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41477-026-02468-5"
+  },
+  "manipulating pollination timing modulates baby boom mediated parthenogenesis in wheat": {
+   "title": "Manipulating pollination timing modulates BABY BOOM-mediated parthenogenesis in wheat",
+   "authors": [
+    "Shuwei Guo",
+    "Zilin Liu",
+    "Hongshuo Wang",
+    "Zihao Li",
+    "Tongzheng Yan",
+    "Shaojiang Chen",
+    "Chenxu Liu",
+    "Xiaolong Qi"
+   ],
+   "journal": "Nature Plants",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41477-026-02477-4"
   }
  },
  "stats": {
-  "refs": 1743,
-  "unique_doi": 976,
+  "refs": 1744,
+  "unique_doi": 977,
   "no_doi": 0,
-  "doi_with_meta": 975,
-  "doi_verified": 975,
+  "doi_with_meta": 976,
+  "doi_verified": 976,
   "title_with_meta": 0,
   "mismatched": 0
  }
