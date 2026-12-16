@@ -22306,6 +22306,29 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41477-026-02477-4"
+  },
+  "10.1016/j.cj.2026.11.006": {
+   "title": "Rolled leaf 2 (RL2) from Aegilops tauschii encodes a MYB transcription factor that regulates leaf morphology in wheat",
+   "authors": [
+    "Kairong Li",
+    "Lei Hua",
+    "Jinwei Yang",
+    "Jing Zhang",
+    "Kai Wang",
+    "Hongna Li",
+    "Shams ur Rehman",
+    "Guiping Wang",
+    "Jiajie Wu",
+    "Lingrang Kong",
+    "Shisheng Chen"
+   ],
+   "journal": "The Crop Journal",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1016/j.cj.2026.11.006"
   }
  },
  "title": {
@@ -22647,14 +22670,37 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1038/s41477-026-02477-4"
+  },
+  "rolled leaf 2 rl2 from aegilops tauschii encodes a myb transcription factor that regulates leaf morphology in wheat": {
+   "title": "Rolled leaf 2 (RL2) from Aegilops tauschii encodes a MYB transcription factor that regulates leaf morphology in wheat",
+   "authors": [
+    "Kairong Li",
+    "Lei Hua",
+    "Jinwei Yang",
+    "Jing Zhang",
+    "Kai Wang",
+    "Hongna Li",
+    "Shams ur Rehman",
+    "Guiping Wang",
+    "Jiajie Wu",
+    "Lingrang Kong",
+    "Shisheng Chen"
+   ],
+   "journal": "The Crop Journal",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1016/j.cj.2026.11.006"
   }
  },
  "stats": {
-  "refs": 1744,
-  "unique_doi": 977,
+  "refs": 1745,
+  "unique_doi": 978,
   "no_doi": 0,
-  "doi_with_meta": 976,
-  "doi_verified": 976,
+  "doi_with_meta": 977,
+  "doi_verified": 977,
   "title_with_meta": 0,
   "mismatched": 0
  }
