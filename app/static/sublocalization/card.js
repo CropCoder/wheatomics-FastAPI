@@ -84,6 +84,8 @@
       '.woloc-ev .main b{font:700 14px/1 var(--display,"Avenir Next",Arial,sans-serif);color:var(--forest-deep,#033f2d)}',
       '.woloc-ev .main span{font:10.5px/1 var(--utility,monospace);color:var(--muted,#66766e)}',
       '.woloc-ev .cs{font:11px/1.5 var(--utility,monospace);color:var(--ink,#163128);word-break:break-word;margin-top:4px}',
+      '.woloc-ev .mini{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}',
+      '.woloc-ev .mini i{font:10px/1.6 var(--utility,monospace);font-style:normal;background:#fff;border:1px solid var(--line,#dfe9e2);border-radius:4px;padding:1px 5px;color:var(--muted,#66766e)}',
       '.woloc-note{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:9px 12px;border-radius:9px;font-size:12px;line-height:1.5}',
       '.woloc-note--agree{background:#eef7f0;border-left:4px solid var(--leaf,#118653);color:#2c4a39}',
       '.woloc-note--warn{background:#fdf6e3;border-left:4px solid var(--wheat,#e6b94a);color:#6b5210}',
