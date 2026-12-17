@@ -118,6 +118,44 @@ def _rank(record: dict[str, Any]) -> tuple[int, str]:
     return (0 if preferred and record["genome"] == preferred else 1, record["genome"])
 
 
+_GENE_PROTEIN_RE_CACHE: dict[str, re.Pattern[str]] = {}
+
+
+def _gene_pattern(query: str) -> re.Pattern[str]:
+    """``TraesCS1A02G001800`` -> ^TraesCS1A02G001800\.[0-9]+$ (transcript of that gene)."""
+    pattern = _GENE_PROTEIN_RE_CACHE.get(query)
+    if pattern is None:
+        pattern = re.compile("^" + re.escape(query) + r"\.[0-9]+$")
+        _GENE_PROTEIN_RE_CACHE[query] = pattern
+    return pattern
+
+
+def _finalise(rows: list[dict[str, Any]], query: str, prefix: bool) -> list[dict[str, Any]]:
+    """Rank, de-duplicate and (for prefix hits) prefer the exact gene's transcripts.
+
+    * Prefix hits can pull in ``...LC`` paralogues of the same locus
+      (``TraesCS1A02G001800`` vs ``TraesCS1A02G001800LC``); when the query is a
+      gene ID and transcripts of that gene match, keep only those.
+    * The same protein can sit in two duplicate genome libraries
+      (``AABBDD_...`` and ``AABBBDD_...``); keep the preferred genome's copy.
+    """
+    records = [_record(row) for row in rows]
+    records.sort(key=_rank)
+    if prefix and records:
+        pattern = _gene_pattern(query)
+        exact_style = [r for r in records if pattern.match(r["protein_id"])]
+        if exact_style:
+            records = exact_style
+    seen: set[str] = set()
+    unique: list[dict[str, Any]] = []
+    for record in records:
+        if record["protein_id"] in seen:
+            continue
+        seen.add(record["protein_id"])
+        unique.append(record)
+    return unique
+
+
 def _consistency(record: dict[str, Any]) -> dict[str, str]:
     """Compare the three tools and explain the verdict in one sentence."""
     locs = set(record["localizations"])
@@ -266,8 +304,7 @@ def protein_annotation(
         rows = _query(pid, g, prefix=True)
         matched_by = "prefix"
 
-    records = [_record(row) for row in rows]
-    records.sort(key=_rank)
+    records = _finalise(rows, pid, prefix=matched_by == "prefix")
     return ok(
         {
             "protein_id": pid,
@@ -297,8 +334,7 @@ def search(
         rows = _query(query, g, prefix=True)
         matched_by = "prefix"
 
-    records = [_record(row) for row in rows]
-    records.sort(key=_rank)
+    records = _finalise(rows, query, prefix=matched_by == "prefix")
     return ok(
         {
             "q": query,
