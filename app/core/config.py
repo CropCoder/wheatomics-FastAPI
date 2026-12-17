@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     DB_CONVERT_GENE_ID: str = "Convert_gene_id"
     DB_COMPARATIVE: str = "Comparative_Genomics_db"
     DB_GENEHUB: str = "Genehub_DB"
+    DB_ANNOTATION: str = "wheatomics_annotation"
     DB_GENEFUNC: str = "Genefuncdb"
     DB_PREBLAST: str = "pre_blast"
     DB_BLASTP: str = "wheatomics_blastp2"

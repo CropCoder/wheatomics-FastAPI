@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="WheatOmics SubLocalization — DeepLoc 2.1, TargetP 2.0 and SignalP 6.0 predictions for 24.2 million wheat and Triticeae proteins across 224 genome protein sets.">
+<title>SubLocalization - WheatOmics</title>
+<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+<link rel="stylesheet" href="/css/bootstrap-4.5.3-dist/css/bootstrap.css">
+<script src="/js/jquery/1.9.1/jquery.min.js"></script>
+<script src="/css/bootstrap-4.5.3-dist/js/bootstrap.js"></script>
+<link rel="stylesheet" href="/api/v2shell/shell.css">
+<link rel="stylesheet" href="/api/v2shell/tool-hero.css">
+<style>
+  .loc-shell { max-width: 1180px; }
+  .loc-card { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 18px 20px; margin-top: 18px; }
+  .loc-search { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .loc-field { display: flex; flex-direction: column; gap: 5px; flex: 1 1 260px; min-width: 220px; }
+  .loc-field label { margin: 0; font-family: var(--utility); font-size: 10px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+  .loc-field input, .loc-field select { width: 100%; }
+  .loc-field input { padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--ink); background: #fff; }
+  .loc-field select { height: 36px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; color: var(--ink); background: #fff; }
+  .loc-actions { display: flex; gap: 8px; }
+  .loc-status { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+  .loc-error { display: none; margin-top: 12px; }
+  .loc-examples { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .loc-examples a { color: var(--leaf); cursor: pointer; margin-right: 10px; font-family: var(--utility); font-size: 11.5px; }
+  .loc-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 11.5px; color: var(--muted); }
+  .loc-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  .loc-info { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .loc-info b { color: var(--ink); }
+  .loc-empty { padding: 14px 0; color: var(--muted); font-size: 12.5px; }
+  .loc-hero-mark .icon { width: 86px; height: 86px; }
+</style>
+</head>
+<body>
+<div id="v2-shell-header"></div>
+
+<main id="main-content">
+  <section class="news-hero tool-hero">
+    <div class="container news-hero-inner">
+      <div>
+        <p class="news-kicker">WheatOmics 2.0 · Protein annotation</p>
+        <h1 class="news-title">Subcellular <em>localization</em></h1>
+        <p class="news-lead">Predicted subcellular localization, N-terminal targeting peptides and signal peptides for 24.2 million proteins across 224 wheat and Triticeae genome protein sets — DeepLoc 2.1, TargetP 2.0 and SignalP 6.0 combined.</p>
+        <div class="news-stats">
+          <span class="news-stat"><strong>224</strong> genome protein sets</span>
+          <span class="news-stat"><strong>24,221,877</strong> proteins</span>
+          <span class="news-stat">3 predictors · cross-checked</span>
+        </div>
+      </div>
+      <div class="news-hero-mark" aria-hidden="true"><svg class="icon"><use href="#i-pin"/></svg></div>
+    </div>
+  </section>
+
+  <section class="news-body">
+    <div class="container loc-shell">
+
+      <div class="loc-card">
+        <div class="loc-search">
+          <div class="loc-field" style="flex:2 1 360px;">
+            <label for="loc-input">Protein or gene ID</label>
+            <input id="loc-input" type="text" placeholder="e.g. TraesCS1A02G001800 or TraesCS1A02G001800.1" autocomplete="off">
+          </div>
+          <div class="loc-field" style="flex:1 1 240px;">
+            <label for="loc-genome">Genome protein set</label>
+            <select id="loc-genome"><option value="">All 224 genomes (Chinese Spring preferred)</option></select>
+          </div>
+          <div class="loc-actions">
+            <button id="loc-search-btn" class="btn btn-primary" type="button">Search</button>
+          </div>
+        </div>
+        <div class="loc-examples">
+          Try:
+          <a data-id="TraesCS1A02G001800">TraesCS1A02G001800</a>
+          <a data-id="TraesCS1A02G003500">TraesCS1A02G003500</a>
+          <a data-id="TraesCS1A02G003300LC">TraesCS1A02G003300LC</a>
+          <a data-id="AMN1A041500">AMN1A041500</a>
+        </div>
+        <div id="loc-error" class="alert alert-danger loc-error"></div>
+        <div id="loc-status" class="loc-status"></div>
+      </div>
+
+      <div id="loc-results"></div>
+
+      <div class="loc-card">
+        <h2 class="v2-section-title" style="margin-top:0">How to read the result</h2>
+        <div class="loc-info">
+          <p><b>Localization</b> (coloured badges) comes from DeepLoc 2.1 and is multi-label: a protein may be assigned to more than one compartment. The number next to the badges is the highest of the 10 class probabilities.</p>
+          <p><b>TargetP</b> predicts an N-terminal targeting peptide — <i>SP</i> (signal peptide), <i>MT</i> (mitochondrial transit peptide), <i>CH</i> (chloroplast transit peptide), <i>TH</i> (thylakoid luminal transit peptide) or <i>OTHER</i> — together with a cleavage site. <b>SignalP</b> reports the Sec/SPI signal peptide for eukaryotes.</p>
+          <p>The <b>verdict banner</b> compares the three tools. They are independent predictors and disagree for a sizeable share of proteins: a green banner means the DeepLoc compartment and the TargetP peptide support each other, an amber banner flags a conflict (follow the downstream experimental evidence), grey means no N-terminal targeting peptide was found, or that the sequence is too short (&lt; 10 aa) for TargetP.</p>
+          <div class="loc-legend">
+            <span><i style="background:#3f6fb5"></i>Nucleus</span>
+            <span><i style="background:#118653"></i>Cytoplasm</span>
+            <span><i style="background:#5fa02f"></i>Plastid</span>
+            <span><i style="background:#d9a521"></i>Mitochondrion</span>
+            <span><i style="background:#b4663a"></i>Extracellular</span>
+            <span><i style="background:#2f8f8f"></i>Cell membrane</span>
+            <span><i style="background:#7b5ea7"></i>Endoplasmic reticulum</span>
+            <span><i style="background:#8c6d3f"></i>Lysosome/Vacuole</span>
+            <span><i style="background:#c0557f"></i>Golgi</span>
+            <span><i style="background:#5b7c8d"></i>Peroxisome</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="loc-card">
+        <h2 class="v2-section-title" style="margin-top:0">Data &amp; citation</h2>
+        <div class="loc-info">
+          <p>Predictions were run on every protein in the 224 genome protein sets (24,221,877 proteins; 10,836,580 distinct sequences predicted once and mapped back). Methods: <b>DeepLoc 2.1</b> (Accurate / ProtT5), <b>TargetP 2.0</b> (plant organism), <b>SignalP 6.0</b> (eukarya).</p>
+          <p>Ødum MT, Teufel F, Thumuluri V, Almagro Armenteros JJ, Johansen AR, Winther O, Nielsen H. DeepLoc 2.1: multi-label membrane protein type prediction using protein language models. <i>Nucleic Acids Research</i> 2024; gkae237.<br>
+             Almagro Armenteros JJ, Salvatore M, Emanuelsson O, Winther O, von Heijne G, Elofsson A, Nielsen H. Detecting sequence signals in targeting peptides using deep learning. <i>Life Science Alliance</i> 2019;2(5):e201900429.<br>
+             Teufel F, Almagro Armenteros JJ, Johansen AR, Gíslason MH, Pihl SI, Tsirigos KD, Winther O, Brunak S, von Heijne G, Nielsen H. SignalP 6.0 predicts all five types of signal peptides using protein language models. <i>Nature Biotechnology</i> 2022;40:1023–1025.</p>
+          <p>API: <code>/api/sublocalization/protein?protein_id=…</code>, <code>/api/sublocalization/search?q=…</code>, <code>/api/sublocalization/genomes</code>, <code>/api/sublocalization/stats</code> — see <a href="/api/docs">/api/docs</a>.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<div id="v2-shell-footer"></div>
+
+<script src="/js/jquery/1.9.1/jquery.min.js"></script>
+<script src="/api/v2shell/shell.js"></script>
+<script src="/sublocalization/card.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $input = $('#loc-input');
+  var $genome = $('#loc-genome');
+  var $btn = $('#loc-search-btn');
+  var $status = $('#loc-status');
+  var $results = $('#loc-results');
+  var $error = $('#loc-error');
+
+  function showError(msg) {
+    $error.text(msg).show();
+  }
+
+  function clearError() {
+    $error.hide().text('');
+  }
+
+  function loadGenomes() {
+    $.getJSON('/api/sublocalization/genomes').done(function (resp) {
+      if (!resp || !resp.success) { return; }
+      var genomes = (resp.data && resp.data.genomes) || [];
+      var preferred = 'AABBDD_Chinese_Spring2.1.add_Description.pep';
+      genomes.forEach(function (g) {
+        var label = g.replace('.add_Description.pep', '');
+        $genome.append($('<option>').attr('value', g).text(label));
+      });
+      if (genomes.indexOf(preferred) >= 0) { $genome.val(preferred); }
+    });
+  }
+
+  function run(term) {
+    var q = (term || $input.val() || '').trim();
+    if (!q) {
+      showError('Please enter a protein or gene ID.');
+      return;
+    }
+    clearError();
+    $input.val(q);
+    $btn.prop('disabled', true);
+    $status.text('Searching…');
+    $results.empty();
+
+    var params = { q: q, limit: 50 };
+    var genome = $genome.val();
+    if (genome) { params.genome = genome; }
+
+    $.getJSON('/api/sublocalization/search', params)
+      .done(function (resp) {
+        $btn.prop('disabled', false);
+        if (!resp || !resp.success) {
+          $status.text('');
+          showError((resp && resp.message) || 'Search failed.');
+          return;
+        }
+        var data = resp.data || {};
+        var records = data.records || [];
+        if (!records.length) {
+          $status.html('No match for <code>' + window.WOLoc.esc(q) + '</code> in ' +
+            (genome ? 'the selected genome' : 'any of the 224 genomes') + '.');
+          return;
+        }
+        var where = genome ? '' : ' across ' + new Set(records.map(function (r) { return r.genome; })).size + ' genome protein sets';
+        $status.html('Found <b>' + data.count + '</b> protein(s) for <code>' + window.WOLoc.esc(q) +
+          '</code> (' + data.matched_by + ' match' + where + ').');
+        window.WOLoc.mount($results, records, { open: records.length <= 3, showGenome: true });
+      })
+      .fail(function (xhr) {
+        $btn.prop('disabled', false);
+        $status.text('');
+        var msg = 'HTTP ' + xhr.status;
+        try { msg = (xhr.responseJSON && (xhr.responseJSON.detail || xhr.responseJSON.message)) || msg; } catch (e) {}
+        showError('Request failed: ' + msg);
+      });
+  }
+
+  $btn.on('click', function () { run(); });
+  $input.on('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+  $genome.on('change', function () { if ($input.val()) { run(); } });
+  $('.loc-examples a').on('click', function () {
+    run($(this).data('id'));
+  });
+
+  // Deep link: /sublocalization/?protein_id=... (or ?q=...)
+  var m = /[?&](?:protein_id|q)=([^&]+)/.exec(window.location.search);
+  if (m) {
+    $input.val(decodeURIComponent(m[1].replace(/\+/g, ' ')));
+  }
+
+  loadGenomes();
+  if ($input.val()) { run($input.val()); }
+})();
+</script>
+</body>
+</html>

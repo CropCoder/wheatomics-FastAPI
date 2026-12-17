@@ -69,6 +69,7 @@
               <li><a href="https://wheatomics.sdau.edu.cn/orthofinder/">OrthoFinder</a></li>
               <li><a href="https://wheatomics.sdau.edu.cn/scRNA-seq/">scRNA</a></li>
               <li><a href="https://wheatomics.sdau.edu.cn/wheatPPI/index.html">WheatPPI</a></li>
+              <li><a href="https://wheatomics.sdau.edu.cn/sublocalization/">SubLocalization</a></li>
               <li><a href="https://wheatomics.sdau.edu.cn/wheatPSP/">wheatPSP</a></li>
               <li><a href="https://wheatomics.sdau.edu.cn/papers/">Triticeae Papers</a></li>
               <li><a class="tools-all-link" href="/#tools">View all tools →</a></li>

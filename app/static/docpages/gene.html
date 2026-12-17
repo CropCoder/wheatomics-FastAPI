@@ -121,6 +121,12 @@
           <div id="gene-sequences"><p class="gene-note mb-0">Loading genomic / CDS / protein sequences…</p></div>
         </div>
 
+        <div class="gene-card" id="gene-localization-card">
+          <h2>Subcellular localization</h2>
+          <div id="gene-localization"><p class="gene-note mb-0">Loading localization…</p></div>
+        </div>
+
+
         <div class="gene-card">
           <h2>Genome context (JBrowse)</h2>
           <div id="gene-jbrowse-wrap"></div>
@@ -188,6 +194,7 @@
 
 <div id="v2-shell-footer"></div>
 
+<script src="/sublocalization/card.js"></script>
 <script>
 (function () {
   'use strict';
@@ -297,6 +304,24 @@
     $('#gene-external').html(extHtml || '<p class="gene-note mb-0">No external resource links are available for this gene.</p>');
 
     $('#gene-content').show();
+  }
+
+  function loadLocalization(gene) {
+    var $box = $('#gene-localization');
+    $.getJSON('/api/sublocalization/protein', { protein_id: gene })
+      .done(function (resp) {
+        var records = (resp && resp.success && resp.data && resp.data.records) || [];
+        if (!records.length) {
+          $box.html('<p class="gene-note mb-0">No subcellular-localization prediction is available for this gene.</p>');
+          return;
+        }
+        if (window.WOLoc) {
+          window.WOLoc.mount($box, records, { open: true, showGenome: records.length > 1 });
+        }
+      })
+      .fail(function () {
+        $box.html('<p class="gene-note mb-0">Could not load the localization prediction.</p>');
+      });
   }
 
   function renderHomologs(gene) {
@@ -547,6 +572,7 @@
         currentGene = gene;
         renderGene(gene, resp.data);
         loadGeneSequences(gene, resp.data);
+        loadLocalization(gene);
         renderHomologs(gene);
         loadExpressionOptions();
         loadCoexpressionOptions();

@@ -19,7 +19,7 @@ from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routers import comparative, expression, gene, genehub, pfam, interval, coexpression, ppi, sequence, blast_extra, triticeae, blast, orthofinder, track, go_kegg, varianthub, syntenyview, jbrowse, caps, eqtl, scrna, wheatpsp, genome, ptm, scrna_seq, translatome
-from app.api.routers import cgi_compat
+from app.api.routers import cgi_compat, sublocalization
 from app.api.routers.gene_write import router as gene_write
 from app.api.routers.regulatory import router as regulatory_router
 from app.api.routers.regulatory_integration import router as regulatory_integration_router
@@ -225,6 +225,7 @@ app.mount("/api/v2shell", StaticFiles(directory=Path(__file__).parent / "app" / 
 # vite.config.js, which also bakes it into the asset URLs.
 app.mount("/PrimerServer2", StaticFiles(directory=Path(__file__).parent / "app" / "static" / "primerserver2", html=True), name="primerserver2")
 app.mount("/regulatoryhub", StaticFiles(directory=Path(__file__).parent / "app" / "static" / "regulatoryhub", html=True), name="regulatoryhub")
+app.mount("/sublocalization", StaticFiles(directory=Path(__file__).parent / "app" / "static" / "sublocalization", html=True), name="sublocalization")
 
 
 @app.middleware("http")
@@ -298,6 +299,7 @@ for router in [
     scrna_seq,
     translatome,
     gene_write,
+    sublocalization,
 ]:
     app.include_router(router, prefix=settings.API_PREFIX)
 
