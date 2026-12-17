@@ -196,13 +196,18 @@
   }
 
   function mount(container, records, options) {
-    var $c = typeof container === 'string' ? document.querySelector(container) : container;
-    if (!$c) { return; }
+    var el = container;
+    if (typeof container === 'string') {
+      el = document.querySelector(container);
+    } else if (container && container.jquery) {
+      el = container[0];            // accept a jQuery object as well as a DOM node
+    }
+    if (!el) { return; }
     if (!records || !records.length) {
-      $c.innerHTML = '<div class="woloc-card"><div class="woloc-empty">No subcellular-localization record found.</div></div>';
+      el.innerHTML = '<div class="woloc-card"><div class="woloc-empty">No subcellular-localization record found.</div></div>';
       return;
     }
-    $c.innerHTML = records.map(function (record) { return render(record, options); }).join('');
+    el.innerHTML = records.map(function (record) { return render(record, options); }).join('');
   }
 
   window.WOLoc = { render: render, mount: mount, labelColor: labelColor, esc: esc };
