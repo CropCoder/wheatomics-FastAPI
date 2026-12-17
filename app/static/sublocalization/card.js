@@ -13,14 +13,14 @@
   var COLORS = {
     Nucleus: '#3f6fb5',
     Cytoplasm: '#118653',
-    Plastid: '#5fa02f',
-    Mitochondrion: '#d9a521',
-    'Cell membrane': '#2f8f8f',
-    Extracellular: '#b4663a',
+    Plastid: '#468218',
+    Mitochondrion: '#8f6b00',
+    'Cell membrane': '#237b7b',
+    Extracellular: '#9a5a30',
     'Endoplasmic reticulum': '#7b5ea7',
-    Golgi: '#c0557f',
+    Golgi: '#ad4a72',
     'Lysosome/Vacuole': '#8c6d3f',
-    Peroxisome: '#5b7c8d'
+    Peroxisome: '#4a6d7e'
   };
 
   var INK = { Nucleus: 'nucleus', Cytoplasm: 'cytoplasm', Plastid: 'plastid',
@@ -79,7 +79,7 @@
       '.woloc-evidence{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}',
       '@media(max-width:860px){.woloc-evidence{grid-template-columns:1fr}}',
       '.woloc-ev{background:var(--mist,#f3f8f4);border:1px solid var(--line,#dfe9e2);border-radius:10px;padding:10px 13px}',
-      '.woloc-ev .t{font:700 10px/1 var(--display,"Avenir Next",Arial,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#66766e);margin-bottom:6px}',
+      '.woloc-ev .t{font:700 10px/1 var(--display,"Avenir Next",Arial,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:#5d6d65;margin-bottom:6px}',
       '.woloc-ev .main{display:flex;align-items:baseline;gap:8px}',
       '.woloc-ev .main b{font:700 14px/1 var(--display,"Avenir Next",Arial,sans-serif);color:var(--forest-deep,#033f2d)}',
       '.woloc-ev .main span{font:10.5px/1 var(--utility,monospace);color:var(--muted,#66766e)}',
