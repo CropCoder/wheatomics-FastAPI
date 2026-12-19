@@ -24,3 +24,13 @@
 - G3：`add_wheat_genome.sh Triticum_aestivum_Soissons <dir> AABBDD`（运行中）
 - G4：待跑
 - News：待 G4 后
+
+## 完成记录（2026-12-19）
+- **G3 成功**：`[SUCCESS] Triticum_aestivum_Soissons 全部完成`（2026-12-19 完成）
+- **G4 成功**：11 步 0 失败（Genefunc 289,774 行；JBrowse；BLAST；alias；API；分类 `Hexaploid wheat`）
+- registry：`AABBDD_Triticum_aestivum_Soissons`；DOI 10.5281/zenodo.17872517（Zenodo）；gene_count 264,737；**chromosome_count 21**（已加 _hard override，排除 100 条 chrUn）；species 已钉死 Triticum aestivum
+- 映射表：`Genefuncdb.Genefunc_AABBDD_Triticum_aestivum_Soissons_idmap`（289,774 行） + 文件 `soissons_idmap.tsv`
+- 校验：`/api/genes/functions/interval?ID=Chr1A:13000-17000` 返回 `TraesSO1A01G0000100HC.1`；BLAST `blastdbcmd -entry TraesSO1A01G0000100HC.1` 可取序列
+- 平台：registry 354 行 / stats total 352
+- news：2026-12-19 已发布（公网 54 条，首条即 Soissons）
+- 备注：GFF 中的 `previous_id` / `Note` / `copy_num_ID` 仍保留 TraesCS（IWGSC 参考 ID，溯源用）；旧 ID 与 CS v2.1 同名，新 ID 无重复
