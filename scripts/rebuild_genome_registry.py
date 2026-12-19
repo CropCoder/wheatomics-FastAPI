@@ -1223,6 +1223,13 @@ def main() -> int:
         if "chromosome_count" not in _hard: _hard.append("chromosome_count")
         _ov["_hard"] = _hard
 
+    # 2026-12-19 Soissons：.fai 有 121 条序列（21 染色体 + 100 chrUn），chromosome_count 取 21
+    _ov = overrides.setdefault("AABBDD_Triticum_aestivum_Soissons", {})
+    _ov["chromosome_count"] = 21
+    _hard = list(_ov.get("_hard") or [])
+    if "chromosome_count" not in _hard: _hard.append("chromosome_count")
+    _ov["_hard"] = _hard
+
     # --- 2026-11-24 新上线：黑麦 Lo7_V3（IPK，Nature Communications 2026）---
     overrides["RR_rye_Lo7_v3"] = {
         "display_name": "Rye v3.0 Lo7 (IPK)",
