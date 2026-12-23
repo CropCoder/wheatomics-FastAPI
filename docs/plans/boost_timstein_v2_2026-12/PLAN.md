@@ -33,3 +33,15 @@
 - 旧→新基因映射（坐标 overlap）：`timstein_v1v2_idmap.tsv.gz`
   - 76,950 个旧基因与 v2 基因有 ≥50% 旧基因长度 overlap，8,004 弱重叠，20,427 无对应
   - 列：old_gene, new_gene, chrom, old_start, old_end, overlap_frac_old, overlap_frac_new
+
+## 完成记录（2026-12-23）
+- Timstein v2.0：G3 SUCCESS → G4 0 失败；Genefunc 224,140；JBrowse refSeqs 3,109；BLAST genome 3,109 seqs / 14,753,609,593 bp；
+  registry gene_count 203,792、chromosome_count 21、species Triticum aestivum；rebuild --diff 0
+- Boost：G3 SUCCESS → G4 0 失败；Genefunc 222,703；JBrowse refSeqs 2,331；BLAST genome 2,331 seqs / 14,575,251,071 bp；
+  registry gene_count 202,755、chromosome_count 21、species Triticum aestivum；DOI 10.64898/2026.11.19.767916（bioRxiv preprint）；
+  rebuild --diff 0
+- 平台：registry 356 行；stats total 353
+- News 2026-12-23 已发（公网 56 条）
+- 备注：改号旧 Timstein v1 的基因 ID（TraesTS…01G…）已不在任何检索体系（Genefunc/JBrowse/BLAST 全部换成 02G 新 ID），
+  旧 ID→新 ID 对照用 `timstein_v1v2_idmap.tsv.gz`（按坐标 overlap，76,950 个旧基因 ≥50% 重叠可映射）
+- 备份：`/var/www/data/masw_data/timstein_v1_backup_20261223/`
