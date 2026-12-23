@@ -22329,6 +22329,29 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1016/j.cj.2026.11.006"
+  },
+  "10.1038/s41467-026-80393-z": {
+   "title": "Effective regulation of Ca2+-dependent resistance to Fusarium crown rot through lipid remodeling in wheat",
+   "authors": [
+    "Xingxuan Bai",
+    "Jia Chen",
+    "Zeting Liu",
+    "Jia Guo",
+    "Shuai Liu",
+    "Lefan Pu",
+    "Xuewei Cai",
+    "Peng Liu",
+    "Sambasivam Periyannan",
+    "Zhensheng Kang",
+    "Jun Guo"
+   ],
+   "journal": "Nature Communications",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41467-026-80393-z"
   }
  },
  "title": {
@@ -22693,14 +22716,37 @@
    "verified": true,
    "year_delta": 0,
    "doi": "10.1016/j.cj.2026.11.006"
+  },
+  "effective regulation of ca2 dependent resistance to fusarium crown rot through lipid remodeling in wheat": {
+   "title": "Effective regulation of Ca2+-dependent resistance to Fusarium crown rot through lipid remodeling in wheat",
+   "authors": [
+    "Xingxuan Bai",
+    "Jia Chen",
+    "Zeting Liu",
+    "Jia Guo",
+    "Shuai Liu",
+    "Lefan Pu",
+    "Xuewei Cai",
+    "Peng Liu",
+    "Sambasivam Periyannan",
+    "Zhensheng Kang",
+    "Jun Guo"
+   ],
+   "journal": "Nature Communications",
+   "year": 2026,
+   "source": "crossref",
+   "title_similarity": 1.0,
+   "verified": true,
+   "year_delta": 0,
+   "doi": "10.1038/s41467-026-80393-z"
   }
  },
  "stats": {
-  "refs": 1745,
-  "unique_doi": 978,
+  "refs": 1746,
+  "unique_doi": 979,
   "no_doi": 0,
-  "doi_with_meta": 977,
-  "doi_verified": 977,
+  "doi_with_meta": 978,
+  "doi_verified": 978,
   "title_with_meta": 0,
   "mismatched": 0
  }
