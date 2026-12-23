@@ -8,16 +8,19 @@ the "Call for Paper" card side by side (a two-column ``.citation-grid``).
 
 This script restacks them into one column:
 
-* "Call for Paper" goes on top, listing the three WheatOmics collections
+* "Call for Paper" goes on top, listing the two open WheatOmics collections
   (newest first, as ordered on the journal's own collections page):
     - Heterosis and Hybrid Wheat: Challenges, Strategies, and Breakthroughs
       deadline 09 June 2027  -> https://link.springer.com/collections/aigefeciae
     - Multi Omics Insights into Wheat Stress Resilience
       deadline 18 May 2027   -> https://link.springer.com/collections/aaigafejjb
-    - Integrating multi-omics to empower next-generation wheat breeding
-      closed                 -> https://link.springer.com/collections/bciggfbcdi
-      (the old /journal/44412/updates/27812432 link now 404s)
 * the Molecular Plant citation card moves to the bottom.
+
+The "Integrating multi-omics to empower next-generation wheat breeding"
+collection was removed from the page on 2026-12-23 after Springer marked it
+Closed (its old /journal/44412/updates/27812432 link 404s).  A page patched
+earlier that day still lists three calls; the script migrates that intermediate
+state by dropping the closed item and switching the call grid to two columns.
 
 Run on the production web node::
 
@@ -63,7 +66,7 @@ CALLCARD_CSS_NEW = """    .call-card strong { display: block; color: var(--fores
 
     .call-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 22px;
       margin-top: 10px;
     }
@@ -134,11 +137,6 @@ CITATION_HTML_NEW = """        <div class="citation-grid">
                 <p class="call-meta">Submission deadline: 18 May 2027</p>
                 <a class="text-link" href="https://link.springer.com/collections/aaigafejjb" target="_blank" rel="noopener" aria-label="View details: Multi Omics Insights into Wheat Stress Resilience">View Details <span aria-hidden="true">→</span></a>
               </div>
-              <div class="call-item">
-                <p class="call-title">Integrating multi-omics to empower next-generation wheat breeding</p>
-                <p class="call-meta">Submission closed</p>
-                <a class="text-link" href="https://link.springer.com/collections/bciggfbcdi" target="_blank" rel="noopener" aria-label="View details: Integrating multi-omics to empower next-generation wheat breeding">View Details <span aria-hidden="true">→</span></a>
-              </div>
             </div>
           </article>
 
@@ -154,41 +152,66 @@ CITATION_HTML_NEW = """        <div class="citation-grid">
 
 PATCHES = (
     ("citation grid -> single column", GRID_CSS_OLD, GRID_CSS_NEW),
-    ("call-card -> three-call list CSS", CALLCARD_CSS_OLD, CALLCARD_CSS_NEW),
+    ("call-card -> two-call list CSS", CALLCARD_CSS_OLD, CALLCARD_CSS_NEW),
     ("<=980px call grid", MEDIA_CSS_OLD, MEDIA_CSS_NEW),
     ("citation + call cards restacked", CITATION_HTML_OLD, CITATION_HTML_NEW),
 )
 
+# Intermediate state written earlier on 2026-12-23: the same layout but with the
+# now-closed "Integrating multi-omics..." call as a third item.  Migration drops
+# that item and widens the remaining two columns.
+CLOSED_ITEM_HTML = """              <div class="call-item">
+                <p class="call-title">Integrating multi-omics to empower next-generation wheat breeding</p>
+                <p class="call-meta">Submission closed</p>
+                <a class="text-link" href="https://link.springer.com/collections/bciggfbcdi" target="_blank" rel="noopener" aria-label="View details: Integrating multi-omics to empower next-generation wheat breeding">View Details <span aria-hidden="true">→</span></a>
+              </div>
+"""
+THREE_COL_CSS = """      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 10px;"""
+TWO_COL_CSS = """      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 10px;"""
+
 
 def patch_text(text: str) -> str:
     """Apply all replacements to *text*; raise ValueError when an anchor is gone."""
-    missing_new = [name for name, old, new in PATCHES if old not in text and new not in text]
-    if missing_new:
-        raise ValueError("anchor not found: " + ", ".join(missing_new))
-    for name, old, new in PATCHES:
-        if new in text:
-            continue
-        if text.count(old) != 1:
-            raise ValueError(f"{name}: expected exactly one anchor, found {text.count(old)}")
-        text = text.replace(old, new)
+    if "Submission closed" in text or "bciggfbcdi" in text:
+        if CLOSED_ITEM_HTML not in text:
+            raise ValueError("closed call item anchor not found")
+        if text.count(THREE_COL_CSS) != 1:
+            raise ValueError("three-column call grid anchor not found")
+        text = text.replace(CLOSED_ITEM_HTML, "")
+        text = text.replace(THREE_COL_CSS, TWO_COL_CSS)
+    else:
+        missing_new = [name for name, old, new in PATCHES if old not in text and new not in text]
+        if missing_new:
+            raise ValueError("anchor not found: " + ", ".join(missing_new))
+        for name, old, new in PATCHES:
+            if new in text:
+                continue
+            if text.count(old) != 1:
+                raise ValueError(f"{name}: expected exactly one anchor, found {text.count(old)}")
+            text = text.replace(old, new)
 
-    # Post-conditions: three call items, all three Springer collections linked.
-    if text.count('class="call-item"') != 3:
-        raise ValueError("expected 3 call items after patching")
+    # Post-conditions: two call items, both open Springer collections linked.
+    if text.count('class="call-item"') != 2:
+        raise ValueError("expected 2 call items after patching")
     for url in (
         "https://link.springer.com/collections/aigefeciae",
         "https://link.springer.com/collections/aaigafejjb",
-        "https://link.springer.com/collections/bciggfbcdi",
     ):
         if url not in text:
             raise ValueError(f"missing call URL {url}")
+    if "bciggfbcdi" in text or "Submission closed" in text:
+        raise ValueError("closed call item still present")
     if "journal/44412/updates/27812432" in text:
         raise ValueError("old 404 call-for-paper URL still present")
     return text
 
 
 def is_patched(text: str) -> bool:
-    return 'class="call-grid"' in text and 'class="call-item"' in text
+    return 'class="call-grid"' in text and text.count('class="call-item"') == 2
 
 
 def main(argv=None) -> int:
@@ -224,7 +247,7 @@ def main(argv=None) -> int:
             rc = 1
             continue
         if args.dry_run:
-            print(f"[plan] {path}: would restack call-for-paper + citation")
+            print(f"[plan] {path}: would update call-for-paper + citation block")
             continue
         backup = path.with_name(f"{path.name}.bak-{STAMP}")
         shutil.copy2(path, backup)

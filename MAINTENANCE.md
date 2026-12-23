@@ -1058,7 +1058,7 @@ JBrowse 网关页 `app/static/docpages/jbrowse.html` 是静态页，卡片标题
 | `scripts/extract_v2_shell.py` | 从 canonical BLAST 页（`app/static/blast2/index.html`，即线上 `/blast/blast.html`）重新抽取上述资产（CSS/theme） |
 | `scripts/update_v2_home_nav.py` | 给**仓库外**的生产 V2.0 首页（`/var/www/html/index.html` 与 `/V2.0/index.html`）同步顶部菜单 |
 | `scripts/remove_v2_home_tool.py` | 从**仓库外**生产首页移除已下线工具的两个入口（Tools 菜单项 + Analysis Tools 卡片），默认 `SyntenySearch` |
-| `scripts/update_homepage_call_for_paper.py` | 把**仓库外**首页的引用区改为上下堆叠：Call for Paper 置顶（3 个专刊）、MP 引用卡在最下 |
+| `scripts/update_homepage_call_for_paper.py` | 把**仓库外**首页的引用区改为上下堆叠：Call for Paper 置顶（2 个开放专刊）、MP 引用卡在最下 |
 
 - 服务地址：**`/api/v2shell/shell.css|shell.js|template.html`**（`main.py` 里 `app.mount("/api/v2shell", …)`）。
   放 `/api/` 前缀是有意为之：Apache 已把 `/api` 反代到 FastAPI，**新增挂载不需要改 Apache**。
@@ -1091,12 +1091,12 @@ JBrowse 网关页 `app/static/docpages/jbrowse.html` 是静态页，卡片标题
   Tools 卡片用 `python3 scripts/remove_v2_home_tool.py` 移除（`/symap/` 页面本身保留，只是不再被链接）。
 - 2026-10-29 下午：`Agent` 下拉新增 `How to Use the Agent`（`/agent.html#howto`）；`/agent.html` 新增英文
   「How to use the agent」区块（复制即用 prompt，要求 AI 依据 OpenAPI 生成「WheatOmics 数据查询」技能）。
-- 2026-12-23：首页引用区从左右两栏改为上下堆叠。`Call for Paper` 置顶，按期刊 collections 页顺序列出
-  3 个专刊（Heterosis and Hybrid Wheat → Multi Omics Insights into Wheat Stress Resilience →
-  Integrating multi-omics…）：前两个标 deadline，最后一个在 Springer 已 Closed（旧的
-  `/journal/44412/updates/27812432` 链接 404，改链 `/collections/bciggfbcdi`）；Molecular Plant
-  引用卡移到最后。线上用 `python3 scripts/update_homepage_call_for_paper.py` 打补丁
-  （支持 `--check` / `--dry-run`，自动时间戳备份，幂等）。
+- 2026-12-23：首页引用区从左右两栏改为上下堆叠。`Call for Paper` 置顶，列出 2 个开放专刊
+  （Heterosis and Hybrid Wheat → Multi Omics Insights into Wheat Stress Resilience，带 deadline），
+  Molecular Plant 引用卡移到最后。此前列出的 "Integrating multi-omics…" 专刊在 Springer 已
+  Closed，当日按用户要求移除（旧 `/journal/44412/updates/27812432` 链接 404）。线上用
+  `python3 scripts/update_homepage_call_for_paper.py` 打补丁（支持 `--check` / `--dry-run`，
+  自动时间戳备份，幂等；也能把 3 条中间态迁到 2 条）。
 
 ### 单页改造步骤（摘要，完整版见 `app/static/_v2/README.md`）
 
