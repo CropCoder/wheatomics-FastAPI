@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="WheatOmics SubLocalization — DeepLoc 2.1, TargetP 2.0 and SignalP 6.0 predictions for 24.2 million wheat and Triticeae proteins across 224 genome protein sets.">
+<meta name="description" content="WheatOmics SubLocalization — DeepLoc 2.1, TargetP 2.0 and SignalP 6.0 predictions for 24.5 million wheat and Triticeae proteins across 225 genome protein sets.">
 <title>SubLocalization - WheatOmics</title>
 <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
 <link rel="stylesheet" href="/css/bootstrap-4.5.3-dist/css/bootstrap.css">
@@ -41,10 +41,10 @@
       <div>
         <p class="news-kicker">WheatOmics 2.0 · Protein annotation</p>
         <h1 class="news-title">Subcellular <em>localization</em></h1>
-        <p class="news-lead">Predicted subcellular localization, N-terminal targeting peptides and signal peptides for 24.2 million proteins across 224 wheat and Triticeae genome protein sets — DeepLoc 2.1, TargetP 2.0 and SignalP 6.0 combined.</p>
+        <p class="news-lead">Predicted subcellular localization, N-terminal targeting peptides and signal peptides for 24.5 million proteins across 225 wheat and Triticeae genome protein sets — DeepLoc 2.1, TargetP 2.0 and SignalP 6.0 combined.</p>
         <div class="news-stats">
-          <span class="news-stat"><strong>224</strong> genome protein sets</span>
-          <span class="news-stat"><strong>24,221,877</strong> proteins</span>
+          <span class="news-stat"><strong>225</strong> genome protein sets</span>
+          <span class="news-stat"><strong>24,511,599</strong> proteins</span>
           <span class="news-stat">3 predictors · cross-checked</span>
         </div>
       </div>
@@ -63,7 +63,7 @@
           </div>
           <div class="loc-field" style="flex:1 1 240px;">
             <label for="loc-genome">Genome protein set</label>
-            <select id="loc-genome"><option value="">All 224 genomes (Chinese Spring preferred)</option></select>
+            <select id="loc-genome"><option value="">All 225 genomes (Chinese Spring preferred)</option></select>
           </div>
           <div class="loc-actions">
             <button id="loc-search-btn" class="btn btn-primary" type="button">Search</button>
@@ -106,7 +106,7 @@
       <div class="loc-card">
         <h2 class="v2-section-title" style="margin-top:0">Data &amp; citation</h2>
         <div class="loc-info">
-          <p>Predictions were run on every protein in the 224 genome protein sets (24,221,877 proteins; 10,836,580 distinct sequences predicted once and mapped back). Methods: <b>DeepLoc 2.1</b> (Accurate / ProtT5), <b>TargetP 2.0</b> (plant organism), <b>SignalP 6.0</b> (eukarya).</p>
+          <p>Predictions were run on every protein in the 225 genome protein sets (24,511,599 proteins; 10,919,295 distinct sequences predicted once and mapped back). Methods: <b>DeepLoc 2.1</b> (Accurate / ProtT5), <b>TargetP 2.0</b> (plant organism), <b>SignalP 6.0</b> (eukarya).</p>
           <p>Ødum MT, Teufel F, Thumuluri V, Almagro Armenteros JJ, Johansen AR, Winther O, Nielsen H. DeepLoc 2.1: multi-label membrane protein type prediction using protein language models. <i>Nucleic Acids Research</i> 2024; gkae237.<br>
              Almagro Armenteros JJ, Salvatore M, Emanuelsson O, Winther O, von Heijne G, Elofsson A, Nielsen H. Detecting sequence signals in targeting peptides using deep learning. <i>Life Science Alliance</i> 2019;2(5):e201900429.<br>
              Teufel F, Almagro Armenteros JJ, Johansen AR, Gíslason MH, Pihl SI, Tsirigos KD, Winther O, Brunak S, von Heijne G, Nielsen H. SignalP 6.0 predicts all five types of signal peptides using protein language models. <i>Nature Biotechnology</i> 2022;40:1023–1025.</p>
@@ -181,7 +181,7 @@
         var records = data.records || [];
         if (!records.length) {
           $status.html('No match for <code>' + window.WOLoc.esc(q) + '</code> in ' +
-            (genome ? 'the selected genome' : 'any of the 224 genomes') + '.');
+            (genome ? 'the selected genome' : 'any of the 225 genomes') + '.');
           return;
         }
         var where = genome ? '' : ' across ' + new Set(records.map(function (r) { return r.genome; })).size + ' genome protein sets';
