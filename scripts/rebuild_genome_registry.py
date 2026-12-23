@@ -1230,6 +1230,14 @@ def main() -> int:
     if "chromosome_count" not in _hard: _hard.append("chromosome_count")
     _ov["_hard"] = _hard
 
+    # 2026-12-23 Timstein v2.0 / Boost：.fai 含 scaffold（3109/2331 条序列），chromosome_count 取 21
+    for _ds in ("AABBDD_Triticum_aestivum_Timstein", "AABBDD_Triticum_aestivum_Boost"):
+        _ov = overrides.setdefault(_ds, {})
+        _ov["chromosome_count"] = 21
+        _hard = list(_ov.get("_hard") or [])
+        if "chromosome_count" not in _hard: _hard.append("chromosome_count")
+        _ov["_hard"] = _hard
+
     # --- 2026-11-24 新上线：黑麦 Lo7_V3（IPK，Nature Communications 2026）---
     overrides["RR_rye_Lo7_v3"] = {
         "display_name": "Rye v3.0 Lo7 (IPK)",

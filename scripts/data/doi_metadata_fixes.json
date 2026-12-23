@@ -915,5 +915,8 @@
  },
  "AABBDD_Triticum_aestivum_Soissons": {
   "species": "Triticum aestivum"
+ },
+ "AABBDD_Triticum_aestivum_Boost": {
+  "species": "Triticum aestivum"
  }
 }
