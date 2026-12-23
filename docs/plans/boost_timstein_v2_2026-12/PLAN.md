@@ -40,7 +40,7 @@
 - Boost：G3 SUCCESS → G4 0 失败；Genefunc 222,703；JBrowse refSeqs 2,331；BLAST genome 2,331 seqs / 14,575,251,071 bp；
   registry gene_count 202,755、chromosome_count 21、species Triticum aestivum；DOI 10.64898/2026.11.19.767916（bioRxiv preprint）；
   rebuild --diff 0
-- 平台：registry 356 行；stats total 353
+- 平台：registry 355 行；stats total 353
 - News 2026-12-23 已发（公网 56 条）
 - 备注：改号旧 Timstein v1 的基因 ID（TraesTS…01G…）已不在任何检索体系（Genefunc/JBrowse/BLAST 全部换成 02G 新 ID），
   旧 ID→新 ID 对照用 `timstein_v1v2_idmap.tsv.gz`（按坐标 overlap，76,950 个旧基因 ≥50% 重叠可映射）
