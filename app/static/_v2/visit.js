@@ -15,6 +15,9 @@
     }).catch(function () {});
   } catch (e) {}
 
+  if (!document.querySelector(
+    '[data-visit-total], [data-visit-today], [data-visit-online]'
+  )) return;
   function fmt(n) { n = Number(n) || 0; return n.toLocaleString('en-US'); }
   fetch('/api/track/stats', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })

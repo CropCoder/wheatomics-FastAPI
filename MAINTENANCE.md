@@ -669,6 +669,13 @@ fetch('/header.html').then(r => r.text()).then(html => document.getElementById('
 `online` 是 `visit_log.last_seen` 最近 15 分钟内的去重访客数；每次
 `POST /api/track/visit` 都会刷新 `last_seen`（不是只在当天首次访问时写）。
 
+> 2026-12-25：线上 docroot 的 `header.html` / `footer.html` 也加了这个
+> `<script>`（备份 `*.bak-visit-20261225_113548`），旧模板页（`/sms2/*.html`、
+> `/symap/index.html`、`/tools/intervalTools.html` 等）因此也会计数；
+> `/snphub/`、`/jcvi_col/`、`/symap/view_symap_own.html`、
+> `/blast/docs/parameters.html`、`/tools/proteinfamily.html` 是直接加的。
+> docroot 不在 git 里，重装/迁移时要重做这一步。
+
 > ⚠️ **`/api/track/stats` 真实响应是嵌套结构**：
 > ```json
 > {"today":{"pv":293,"uv":72}, "total":{"pv":7000569,"uv":184}, "online":0}
