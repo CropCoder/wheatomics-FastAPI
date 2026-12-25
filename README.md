@@ -96,7 +96,7 @@ nohup gunicorn main:app \
 
 对小麦基因组数据库中已索引的蛋白或核酸序列进行 BLAST 同源搜索。路径配置与原有 CGI 脚本一致，支持多数据库并发搜索。
 
-所有 job 由独立的 **blast job daemon**（systemd 服务 `wheatomics-blastd`）执行，与 API 进程完全解耦：API 只负责入队和查询状态，job 不因 API worker 回收或重启而中断；daemon 崩溃由 systemd 自动拉起，排队中的 job 重新认领、在跑的 job 标记 `stale`。全局并发上限为 `BLAST_MAX_CONCURRENT`（默认 20）。每个 job 一个目录：`BLAST_RESULT_DIR/<job_id>/` 内含 `params.json`、`status.json` 与结果文件，结果由 Apache 在 `/blast_results/` 下直接伺服，7 天后（或目录条目超过 3000 时按最老裁剪）自动清理。
+所有 job 由独立的 **blast job daemon**（systemd 服务 `wheatomics-blastd`）执行，与 API 进程完全解耦：API 只负责入队和查询状态，job 不因 API worker 回收或重启而中断；daemon 崩溃由 systemd 自动拉起，排队中的 job 重新认领、在跑的 job 标记 `stale`。全局并发上限为 `BLAST_MAX_CONCURRENT`（默认 20）。每个 job 一个目录：`BLAST_RESULT_DIR/<job_id>/` 内含 `params.json`、`status.json` 与结果文件。`/blast_results/` 不接受外部 HTTP 访问（Apache 关闭目录索引并拒绝该目录），结果只通过 `/api/blast/result/<job_id>/<filename>?expires=…&sig=…` 的短期 HMAC 签名链接下发（默认 1 小时，`/api/blast/status` 每次响应会重新签发）；7 天后（或目录条目超过 3000 时按最老裁剪）自动清理。
 
 ### 端点
 
@@ -104,6 +104,7 @@ nohup gunicorn main:app \
 |------|------|------|
 | `POST` | `/api/blast/search` | 执行 BLAST 搜索（`wait` 参数控制同步/异步） |
 | `GET` | `/api/blast/status/{job_id}` | 轮询异步 job 的状态与下载链接 |
+| `GET` | `/api/blast/result/{job_id}/{filename}` | 用短期签名链接下载结果文件（`expires` + `sig`） |
 | `GET` | `/api/blast/databases` | 列出可用数据库 |
 | `GET` | `/api/blast/status` | 检查 BLAST 环境 |
 
@@ -143,7 +144,7 @@ curl -X POST "https://wheatomics.sdau.edu.cn/api/blast/search" \
   "query_header": ">seq",
   "outfmt": ["tabular"],
   "download_url": {
-    "tabular": "https://wheatomics.sdau.edu.cn/blast_results/<job_id>/result.tsv"
+    "tabular": "https://wheatomics.sdau.edu.cn/api/blast/result/<job_id>/result.tsv?expires=<unix>&sig=<hmac>"
   }
 }
 ```
@@ -208,7 +209,7 @@ curl "https://wheatomics.sdau.edu.cn/api/blast/status/<job_id>"
   "status": "done",
   "message": "",
   "download_urls": {
-    "tabular": "https://wheatomics.sdau.edu.cn/blast_results/<job_id>/result.tsv"
+    "tabular": "https://wheatomics.sdau.edu.cn/api/blast/result/<job_id>/result.tsv?expires=<unix>&sig=<hmac>"
   }
 }
 ```
@@ -323,6 +324,8 @@ REST API 文档入口：`/api/docs`（Swagger UI）、`/api/redoc`（ReDoc）、
 | `FASTA_DB_PATH` | FASTA 序列文件路径 | /data/fasta |
 | `BLAST_RESULT_DIR` | BLAST job 目录（结果 + 状态文件） | /var/www/html/blast_results |
 | `BLAST_RESULT_BASE_URL` | BLAST 结果 URL 前缀 | /blast_results |
+| `BLAST_RESULT_SIGNING_SECRET` | BLAST 结果下载链接的 HMAC 密钥（空=拒绝下载） | 必填（.env） |
+| `BLAST_RESULT_URL_TTL_SECONDS` | 签名下载链接有效期（秒） | 3600 |
 | `BLAST_RESULT_EXPIRE_DAYS` | job 结果保留天数 | 7 |
 | `BLAST_RESULT_MAX_FILES` | 结果目录条目上限（超限按最老裁剪） | 3000 |
 | `BLAST_MAX_CONCURRENT` | blast daemon 全局并发上限（需重启 daemon 生效） | 20 |

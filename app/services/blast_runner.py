@@ -32,10 +32,11 @@ present in more than one selected database (ambiguous) or attribution was
 skipped, never a guessed value.
 
 ``status.json`` is written atomically (tmp + os.replace) so readers never see a
-half-written file. The result tree is served by Apache at
-``BLAST_RESULT_BASE_URL``; job ids are unguessable uuid4s, and the query
-sequence is already present in result.txt (outfmt 0 prints the aligned query),
-so params.json does not expose anything the result files do not already.
+half-written file. The result tree under ``BLAST_RESULT_BASE_URL`` is blocked
+by Apache from direct HTTP access; the API serves it only through short-lived
+HMAC-signed ``/api/blast/result/<job_id>/<filename>`` URLs. The query sequence
+is already present in result.txt (outfmt 0 prints the aligned query), so
+params.json does not expose anything the result files do not already.
 """
 
 from __future__ import annotations

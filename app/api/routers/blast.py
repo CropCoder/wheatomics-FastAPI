@@ -18,6 +18,8 @@ Usage:
 
 import asyncio
 import base64
+import hashlib
+import hmac
 import os
 import re
 import shutil
@@ -25,6 +27,7 @@ import subprocess
 import time as _time
 import uuid
 from typing import Optional, List
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, Form, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse
@@ -50,6 +53,53 @@ MAX_QUERY_LENGTH = 100_000  # 查询序列最大字符数
 #: uuid4 job id — accepted shape for /status/{job_id} (also guards the path
 #: join against traversal).
 _JOB_ID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+#: Result files that the signed-download route may serve.
+_RESULT_FILE_NAMES = frozenset(
+    {"result.tsv", "result.txt", "result.tsv.gz", "result.txt.gz"}
+)
+
+
+def _result_signature(job_id: str, filename: str, expires: int) -> str:
+    """HMAC-SHA256 for one expiring BLAST result URL."""
+    secret = settings.BLAST_RESULT_SIGNING_SECRET
+    if not secret:
+        raise HTTPException(
+            500,
+            "BLAST result signing is not configured (BLAST_RESULT_SIGNING_SECRET).",
+        )
+    message = f"{job_id}/{filename}/{expires}".encode("utf-8")
+    return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
+
+def _signed_result_url(job_id: str, filename: str, expires: int) -> str:
+    sig = _result_signature(job_id, filename, expires)
+    return (
+        f"{settings.BLAST_SITE_BASE_URL}/api/blast/result/{job_id}/{filename}"
+        f"?expires={expires}&sig={sig}"
+    )
+
+
+def _sign_download_urls(
+    job_id: str, urls: Optional[dict]
+) -> Optional[dict]:
+    """Turn stored raw /blast_results/ URLs into expiring signed API URLs.
+
+    The on-disk status.json keeps the raw URLs (internal state only).  Every
+    API response gets freshly signed URLs, so a link expires without breaking
+    the result page: reloading the page calls /status again and gets new ones.
+    """
+    if not urls:
+        return urls
+    expires = int(_time.time()) + settings.BLAST_RESULT_URL_TTL_SECONDS
+    signed = {}
+    for name, raw_url in urls.items():
+        filename = os.path.basename(urlparse(str(raw_url)).path)
+        if filename not in _RESULT_FILE_NAMES:
+            continue
+        signed[name] = _signed_result_url(job_id, filename, expires)
+    return signed
+
 
 #: BLAST database names — path traversal guard for the `database` form field.
 #: Without this, "database=/etc/passwd" makes os.path.join(DB_DIR, name) land
@@ -623,7 +673,9 @@ async def _wait_for_job(job_id: str, program: str, dbs: list[str],
         if data is not None:
             status = data.get("status")
             if status == "done":
-                download_urls = data.get("download_urls") or {}
+                download_urls = _sign_download_urls(
+                    job_id, data.get("download_urls") or {}
+                )
                 return {
                     "success": True,
                     "program": program,
@@ -760,9 +812,35 @@ async def blast_job_status(job_id: str):
         "job_id": job_id,
         "status": data.get("status"),
         "message": data.get("message", ""),
-        "download_urls": data.get("download_urls"),
+        "download_urls": _sign_download_urls(job_id, data.get("download_urls")),
         "attribution": data.get("attribution"),
     }
+
+
+@router.get("/result/{job_id}/{filename}")
+def blast_result_download(
+    job_id: str,
+    filename: str,
+    expires: int = Query(..., description="Unix expiry of this signed download URL"),
+    sig: str = Query(..., description="HMAC-SHA256 signature from /api/blast/status"),
+):
+    """Download a BLAST result file via an expiring HMAC-signed URL.
+
+    Raw /blast_results/ directory access is blocked at the web server; the
+    /api/blast/status and /api/blast/search responses hand out these signed
+    links instead. A reload of the result page obtains a fresh link.
+    """
+    if not _JOB_ID_RE.match(job_id) or filename not in _RESULT_FILE_NAMES:
+        raise HTTPException(404, "Result not found")
+    expected = _result_signature(job_id, filename, expires)
+    if not hmac.compare_digest(sig, expected):
+        raise HTTPException(403, "Invalid result download signature")
+    if expires < int(_time.time()):
+        raise HTTPException(403, "Result download link expired; reload the result page")
+    path = settings.BLAST_RESULT_DIR / job_id / filename
+    if not path.is_file():
+        raise HTTPException(404, "Result file not found")
+    return FileResponse(path, filename=filename)
 
 
 @router.get("/database/{db}/jbrowse")
