@@ -33,8 +33,8 @@ skipped, never a guessed value.
 
 ``status.json`` is written atomically (tmp + os.replace) so readers never see a
 half-written file. The result tree under ``BLAST_RESULT_BASE_URL`` is blocked
-by Apache from direct HTTP access; the API serves it only through short-lived
-HMAC-signed ``/api/blast/result/<job_id>/<filename>`` URLs. The query sequence
+by Apache from direct HTTP access; the API serves it only through
+HMAC-signed (7-day) ``/api/blast/result/<job_id>/<filename>`` URLs. The query sequence
 is already present in result.txt (outfmt 0 prints the aligned query), so
 params.json does not expose anything the result files do not already.
 """

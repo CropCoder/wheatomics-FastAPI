@@ -88,10 +88,11 @@ class Settings(BaseSettings):
 
     BLAST_RESULT_DIR: Path = Path("/var/www/html/blast_results")
     BLAST_RESULT_BASE_URL: str = "/blast_results"
-    # HMAC key for the short-lived signed result-download URLs.  Empty means
+    # HMAC key for the signed result-download URLs.  Empty means
     # BLAST result downloads fail closed (HTTP 500) rather than becoming public.
     BLAST_RESULT_SIGNING_SECRET: str = ""
-    BLAST_RESULT_URL_TTL_SECONDS: int = 3600
+    # Same 7-day lifetime as BLAST_RESULT_EXPIRE_DAYS.
+    BLAST_RESULT_URL_TTL_SECONDS: int = 604800
     BLAST_RESULT_EXPIRE_DAYS: int = 7
     BLAST_RESULT_MAX_FILES: int = 3000
     # Global cap on concurrent BLAST subprocesses. Every job (wait=true and
