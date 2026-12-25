@@ -1967,6 +1967,7 @@ var PROGRAM_INFO = {
 var state = {
   kindFilter: 'genome',
   program: 'blastn',
+  searchProgramReady: false,
   databasesByProgram: {},
   categories: [],
   dbNames: [],
@@ -2602,7 +2603,16 @@ function showSearchView() {
   state.pollToken += 1;
   $('#view-search').hidden = false;
   $('#view-result').hidden = true;
+  ensureSearchProgram();
   window.scrollTo(0, 0);
+}
+
+function ensureSearchProgram() {
+  // The database picker is only needed on the search view. A ?job= result
+  // link must not pull the ~750 KB database list on every page load.
+  if (state.searchProgramReady) return;
+  state.searchProgramReady = true;
+  setProgram(state.program || 'blastn');
 }
 
 function deleteCurrentResult() {
@@ -3738,7 +3748,6 @@ function init() {
   $('#job-id-input').addEventListener('input', function () { showJobIdError(''); });
   window.addEventListener('hashchange', route);
   window.addEventListener('popstate', route);
-  setProgram('blastn');
   updateQueryMeta();
   route();
 }

@@ -676,6 +676,11 @@ fetch('/header.html').then(r => r.text()).then(html => document.getElementById('
 > `/blast/docs/parameters.html`、`/tools/proteinfamily.html` 是直接加的。
 > docroot 不在 git 里，重装/迁移时要重做这一步。
 
+每日巡检：`python3 scripts/check_visit_anomaly.py`（UTC 日 08:00 换日，建议
+07:50 前跑，此时 `today` 仍是前一天的数据）。与 2026-08-19～10-18 的 61 天
+基线比较，`today.pv > 2×1,701` 或 `PV/UV > 2×3.64` 时退出码 1；同时有
+DSH 定时任务每天 07:50 运行这条检查。
+
 > ⚠️ **`/api/track/stats` 真实响应是嵌套结构**：
 > ```json
 > {"today":{"pv":293,"uv":72}, "total":{"pv":7000569,"uv":184}, "online":0}
