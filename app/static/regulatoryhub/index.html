@@ -30,6 +30,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover{background:#edf7f1}tr.selected{ba
 .mark:hover{background:var(--gold)}.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 .detail{background:#f7faf8;padding:14px;border:1px solid var(--line);border-radius:9px;min-height:100px}
 code{overflow-wrap:anywhere;color:#275a4e}p{margin:8px 0 12px}.muted{color:var(--muted)}
+.visit-stats{display:block;margin-top:10px}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header h1{font-size:21px}}
 </style>
 <link rel="stylesheet" href="/api/v2shell/tool-hero.css">
@@ -77,7 +78,8 @@ code{overflow-wrap:anywhere;color:#275a4e}p{margin:8px 0 12px}.muted{color:var(-
 </div>
 </section>
 <section class="panel"><h2>Selected motif details</h2><div id="selected" class="detail">Select a motif in the distribution track or results table.</div></section>
-<footer class="sub">Predicted sequence matches are not experimentally confirmed TF binding sites. Motif names reflect the source motif collection; genome build and transcript choices must be checked before interpretation.</footer>
+<footer class="sub">Predicted sequence matches are not experimentally confirmed TF binding sites. Motif names reflect the source motif collection; genome build and transcript choices must be checked before interpretation.
+<span class="visit-stats" aria-label="WheatOmics visit statistics">Visits <strong data-visit-total>—</strong> · Today <strong data-visit-today>—</strong> · Online <strong data-visit-online>—</strong></span></footer>
 </main>
 <script>
 "use strict";
@@ -183,4 +185,5 @@ $("pageSize").onchange=()=>{page=1;loadPage()};$("prev").onclick=()=>{if(page>1)
 $("export").onclick=()=>{if(currentGene)window.location.href=`${API}/gene/${encodeURIComponent(currentGene)}/export`};
 search();
 </script>
+<script src="/api/v2shell/visit.js"></script>
 </body></html>

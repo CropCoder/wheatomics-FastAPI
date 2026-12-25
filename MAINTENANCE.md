@@ -662,6 +662,13 @@ fetch('/header.html').then(r => r.text()).then(html => document.getElementById('
 
 页脚显示累计访问量（用 `GET /api/track/stats`）。**每个 SPA 都要接**，不要漏。
 
+不走共享 shell 的页面（例如 `/regulatoryhub/`）直接加载
+`<script src="/api/v2shell/visit.js"></script>`：它同样 POST `/api/track/visit`，
+并填充可选的 `data-visit-total` / `data-visit-today` / `data-visit-online` 元素。
+
+`online` 是 `visit_log.last_seen` 最近 15 分钟内的去重访客数；每次
+`POST /api/track/visit` 都会刷新 `last_seen`（不是只在当天首次访问时写）。
+
 > ⚠️ **`/api/track/stats` 真实响应是嵌套结构**：
 > ```json
 > {"today":{"pv":293,"uv":72}, "total":{"pv":7000569,"uv":184}, "online":0}

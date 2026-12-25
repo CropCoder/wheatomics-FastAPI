@@ -17,9 +17,12 @@ Apache needs no changes and no service restart is required.
 | `agent.html` | `/agent.html` | V2.0 AI Agent (MCP) + REST API overview, copy-ready "How to use the agent" prompt; target of the header "Agent" menu |
 | `genehub_index.html` | `/GeneHub/index.html` | V2.0 GeneHub search page (form + `/api/genes/resolve` mapping table) |
 | `geneDetail.py` | `/cgi-bin/geneDetail.py` | GeneHub gene-result CGI, V2.0 frame; **root-owned target — see below** |
+| `homologtools.html` | `/homologtools/index.html` | HomologFinder legacy URL (rice/Arabidopsis links to `/HomologFinder/`, Triticeae form) |
 
-Every page uses the shared shell (`/api/v2shell/shell.css` + `shell.js`), so the
-header/footer/theme stay consistent with the SPAs.
+Every page except the legacy `/homologtools/index.html` uses the shared shell
+(`/api/v2shell/shell.css` + `shell.js`), so the header/footer/theme stay
+consistent with the SPAs. `homologtools.html` keeps its legacy header/footer
+and loads `/api/v2shell/visit.js` for visit tracking.
 
 ## Publishing
 

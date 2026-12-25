@@ -53,6 +53,13 @@ PAGES = {
     "genehub_index": ("genehub_index.html", DOCROOT / "GeneHub" / "index.html", "GeneHub search page"),
     "genehub_result": ("geneDetail.py", CGI_BIN / "geneDetail.py", "GeneHub result CGI"),
     "genehub_gene": ("gene.html", DOCROOT / "GeneHub" / "gene.html", "GeneHub gene page SPA"),
+    # Legacy /homologtools/index.html URL, kept working after the HomologFinder
+    # page moved under /HomologFinder/; it calls the new homolog APIs.
+    "homologtools": (
+        "homologtools.html",
+        DOCROOT / "homologtools" / "index.html",
+        "HomologFinder legacy URL",
+    ),
     # The coexpression SPA lives in its own static directory (it is also served
     # by FastAPI under /coexpression, but the public URL is the docroot copy).
     "coexpression": (

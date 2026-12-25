@@ -79,13 +79,14 @@ def record_visit(
 ) -> dict:
     """Record one page view and bump today's UV if this is a new visitor.
 
-    Idempotent within the same day per (ip, user-agent) pair.
+    UV is de-duplicated within the day per (ip, user-agent) pair; PV counts
+    every call. ``last_seen`` is refreshed on every call for the online window.
     """
     _check_schema()
     ip = (x_forwarded_for.split(",")[0].strip() if x_forwarded_for else "unknown")
     visitor = _hash_visitor(ip, user_agent or "unknown")
-    today = _utc_now().date()
     now = _utc_now()
+    today = now.date()
 
     with mysql_cursor(settings.DB_LITERATURE) as cursor:
         # Insert visitor row for today; IGNORE duplicates keeps it idempotent.
@@ -97,6 +98,19 @@ def record_visit(
             (visitor, today, now),
         )
         is_new_visitor = cursor.rowcount == 1
+
+        # INSERT IGNORE leaves last_seen at the visitor's first hit of the day.
+        # Refresh it on repeat hits so the 15-minute online window follows
+        # the latest activity, not the first visit.
+        if not is_new_visitor:
+            cursor.execute(
+                """
+                UPDATE visit_log
+                   SET last_seen = %s
+                 WHERE visitor_hash = %s AND visit_date = %s
+                """,
+                (now, visitor, today),
+            )
 
         # Always bump PV (every call is a pageview); bump UV only on first hit.
         cursor.execute(
@@ -117,8 +131,9 @@ def record_visit(
 def get_stats() -> dict:
     """Public stats: today's PV/UV, total PV/UV, and currently-online count."""
     _check_schema()
-    today = _utc_now().date()
-    cutoff = _utc_now() - timedelta(minutes=15)
+    now = _utc_now()
+    today = now.date()
+    cutoff = now - timedelta(minutes=15)
 
     with mysql_cursor(settings.DB_LITERATURE) as cursor:
         cursor.execute(
