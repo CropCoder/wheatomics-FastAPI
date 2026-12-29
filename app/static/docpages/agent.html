@@ -280,6 +280,7 @@ Requirements:
                       <tr><th scope="row">SSE endpoint (legacy, single-worker / dev only)</th><td><code>GET /api/mcp/sse</code></td></tr>
                       <tr><th scope="row">Message endpoint (legacy)</th><td><code>POST /api/mcp/messages</code></td></tr>
                       <tr><th scope="row">Tools / resources / prompt</th><td><strong>31</strong> tools · <strong>2</strong> resources · <strong>1</strong> prompt</td></tr>
+                      <tr><th scope="row">Authentication (all MCP transports)</th><td><code>Authorization: Bearer &lt;key&gt;</code> or <code>X-API-Key: &lt;key&gt;</code></td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -289,27 +290,33 @@ Requirements:
             <article class="card agent-card">
               <div class="card-body">
                 <h3>Connect an MCP client</h3>
-                <p>Point your MCP client at the stateless Streamable HTTP endpoint. The <code>mcpServers</code> form shown here is what Cursor, VS Code and many other clients use; some clients spell the key <code>servers</code> and accept the transport implicitly, so check your client's schema:</p>
+                <p>Point your MCP client at the stateless Streamable HTTP endpoint. The <code>mcpServers</code> form shown here is what Cursor, VS Code and many other clients use; some clients spell the key <code>servers</code> and accept the transport implicitly, so check your client's schema. The gateway requires an MCP API key — email the maintainers to request one. Send it as <code>Authorization: Bearer &lt;key&gt;</code> (or <code>X-API-Key: &lt;key&gt;</code>) on every MCP request, for both Streamable HTTP and legacy SSE:</p>
                 <pre class="agent-code"><code>{
   "mcpServers": {
     "wheatomics": {
       "type": "http",
-      "url": "https://wheatomics.sdau.edu.cn/api/mcp"
+      "url": "https://wheatomics.sdau.edu.cn/api/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;YOUR_MCP_API_KEY&gt;"
+      }
     }
   }
 }</code></pre>
                 <p>Claude Code can register the same server from a shell:</p>
-                <pre class="agent-code"><code>claude mcp add --transport http wheatomics https://wheatomics.sdau.edu.cn/api/mcp</code></pre>
+                <pre class="agent-code"><code>claude mcp add --transport http wheatomics https://wheatomics.sdau.edu.cn/api/mcp \
+  --header "Authorization: Bearer $WHEATOMICS_MCP_KEY"</code></pre>
                 <p>Check connectivity with an MCP <code>initialize</code> JSON-RPC call; the <code>Accept</code> header must allow both a JSON response and an event stream:</p>
                 <pre class="agent-code"><code>curl -sS -X POST https://wheatomics.sdau.edu.cn/api/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
+  -H "Authorization: Bearer $WHEATOMICS_MCP_KEY" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize",
        "params":{"protocolVersion":"2025-06-18","capabilities":{},
        "clientInfo":{"name":"curl","version":"1.0"}}}'</code></pre>
                 <p class="agent-small"><strong>Legacy SSE (single-worker / local development only).</strong> The original transport is still registered at <code>GET /api/mcp/sse</code> (messages: <code>POST /api/mcp/messages</code>). Use the same client config with <code>"type": "sse"</code> and <code>"url": "https://wheatomics.sdau.edu.cn/api/mcp/sse"</code>, or register it with Claude Code:</p>
-                <pre class="agent-code"><code>claude mcp add --transport sse wheatomics https://wheatomics.sdau.edu.cn/api/mcp/sse</code></pre>
-                <p class="agent-small">Production runs multiple workers that cannot pin an SSE session, so use Streamable HTTP there. Your client must support remote Streamable HTTP MCP servers (or the legacy SSE transport); local stdio-only clients cannot connect to these endpoints directly.</p>
+                <pre class="agent-code"><code>claude mcp add --transport sse wheatomics https://wheatomics.sdau.edu.cn/api/mcp/sse \
+  --header "Authorization: Bearer $WHEATOMICS_MCP_KEY"</code></pre>
+                <p class="agent-small">Production runs multiple workers that cannot pin an SSE session, so use Streamable HTTP there. Your client must support remote Streamable HTTP MCP servers (or the legacy SSE transport); local stdio-only clients cannot connect to these endpoints directly. The MCP gateway is rate-limited per IP and per API key; compute submissions also have per-subject active-job quotas (BLAST 3, PrimerServer2 2).</p>
               </div>
             </article>
 
@@ -681,7 +688,7 @@ Requirements:
             <article class="card agent-card">
               <div class="card-body">
                 <h3>Access</h3>
-                <p>All read endpoints are public and need no API key. Write endpoints — such as the curated known-gene write API at <code>/api/genes/known/write</code> — require an API key issued by the maintainers; the key is sent in the <code>Authorization: Bearer</code> or <code>X-API-Key</code> header.</p>
+                <p>REST read endpoints are public and need no API key. The MCP gateway (<code>/api/mcp</code>, <code>/api/mcp/sse</code>, <code>/api/mcp/messages</code>) requires a WheatOmics MCP API key, sent in the <code>Authorization: Bearer</code> or <code>X-API-Key</code> header. Write endpoints — such as the curated known-gene write API at <code>/api/genes/known/write</code> — likewise require an API key issued by the maintainers.</p>
                 <p>Keys are scoped, rate-limited and audited, and are only issued for curation work. Email <a href="mailto:shengweima@icloud.com">shengweima@icloud.com</a> to request one or to report a problem.</p>
               </div>
             </article>

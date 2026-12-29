@@ -197,12 +197,15 @@ def list_job_ids() -> list[str]:
     return sorted(p.name for p in result_dir.iterdir() if p.is_dir())
 
 
-def count_active_jobs() -> int:
+def count_active_jobs(subject: Optional[str] = None) -> int:
     """Number of jobs currently queued (pending) or executing (running).
 
     Used by the API to reject submissions with 429 once BLAST_MAX_QUEUED is
     reached — without a queue bound, a submission storm fills the result dir
     with an unbounded number of params.json files.
+
+    With ``subject`` supplied, only jobs whose ``params.json._subject``
+    matches are counted (per API-key/IP active-job quota).
     """
     result_dir = settings.BLAST_RESULT_DIR
     if not result_dir.is_dir():
@@ -211,6 +214,10 @@ def count_active_jobs() -> int:
     for job_id in list_job_ids():
         data = read_status_raw(job_id)
         if data and data.get("status") in ("pending", "running"):
+            if subject is not None:
+                params = read_params(job_id) or {}
+                if params.get("_subject") != subject:
+                    continue
             n += 1
     return n
 

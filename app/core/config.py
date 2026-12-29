@@ -116,6 +116,22 @@ class Settings(BaseSettings):
     PRIMERSERVER2_MAX_JOBS_ON_DISK: int = 1000
     PRIMERSERVER2_MAX_CONCURRENT_JOBS: int = 4
 
+    # --- MCP gateway + compute-endpoint abuse guards ----------------------
+    # Comma-separated MCP API keys (sent as Authorization: Bearer <key> or
+    # X-API-Key). Empty = anonymous MCP remains allowed for local dev only;
+    # production .env MUST set at least one key.
+    MCP_API_KEYS: str = ""
+    # Per-client-IP requests per minute for MCP (all transports) and compute
+    # submissions. Counted in-process per gunicorn worker (no Redis): the
+    # effective ceiling can be up to N workers x this value. 0 disables a
+    # limiter. This mirrors the existing known-gene write limiter tradeoff.
+    MCP_RATE_LIMIT_PER_MINUTE: int = 60
+    COMPUTE_RATE_LIMIT_PER_MINUTE: int = 20
+    # Max queued/running compute jobs per subject (API-key hash when a valid
+    # MCP/compute API key is sent, otherwise client IP). 0 disables the quota.
+    BLAST_MAX_ACTIVE_PER_SUBJECT: int = 3
+    PRIMERSERVER2_MAX_ACTIVE_PER_SUBJECT: int = 2
+
     # PrimerServer2 external tools. blastn/makeblastdb point at the same BLAST+
     # install the blast module uses, so the databases under BLAST_DB_PATH and
     # the binary that searches them cannot drift apart by version.

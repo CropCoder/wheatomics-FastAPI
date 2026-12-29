@@ -33,7 +33,7 @@ class JobManager:
     def _job_dir(self, job_id: str) -> Path:
         return self.workdir_base / job_id
 
-    def create_job(self) -> str:
+    def create_job(self, owner: Optional[str] = None) -> str:
         job_id = str(uuid.uuid4())
         job_dir = self._job_dir(job_id)
         job_dir.mkdir(parents=True, exist_ok=True)
@@ -45,6 +45,7 @@ class JobManager:
                 "createdAt": datetime.datetime.now().isoformat(),
                 "message": "Job created",
                 "progress": {"total": 100, "finished": 0, "percent": 0, "stage": "waiting"},
+                "owner": owner,
             },
         )
         logger.info("Created job %s in %s", job_id, job_dir)
@@ -137,6 +138,21 @@ class JobManager:
         except Exception as exc:
             logger.error("Failed to list jobs in %s: %s", self.workdir_base, exc)
             return []
+
+    def count_active_jobs_for_subject(self, subject: str) -> int:
+        """Count pending/running jobs owned by one quota subject (key hash or IP)."""
+        if not subject:
+            return 0
+        n = 0
+        for job_id in self.list_jobs():
+            st = self.get_status(job_id)
+            if (
+                st
+                and st.get("status") in ("pending", "running")
+                and st.get("owner") == subject
+            ):
+                n += 1
+        return n
 
     def cleanup_old_jobs(self) -> int:
         """Remove jobs older than max_age_days or exceeding max_jobs."""

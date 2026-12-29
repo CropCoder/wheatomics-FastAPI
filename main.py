@@ -25,6 +25,7 @@ from app.api.routers.regulatory import router as regulatory_router
 from app.api.routers.regulatory_integration import router as regulatory_integration_router
 from app.api.routers.regulatory_tf_atlas import router as regulatory_tf_atlas_router
 from app.core.config import settings
+from app.core.abuse_guard import bind_subject, guard_request, reset_subject
 from app.mcp.wheatomics_tools import wheatomics_mcp_server
 from app.primerserver2.dependencies import verify_api_key
 from app.primerserver2.routers import config as ps2_config
@@ -237,6 +238,26 @@ async def log_requests(request: Request, call_next):
     elapsed = time.time() - start
     logger.info("%s %s %s %.3fs", request.method, request.url.path, response.status_code, elapsed)
     return response
+
+
+@app.middleware("http")
+async def abuse_guard_middleware(request: Request, call_next):
+    """Gate the MCP transports and rate-limit compute submissions.
+
+    Covers both MCP entry points (/api/mcp and legacy /api/mcp/sse,
+    /api/mcp/messages) and the compute POST endpoints listed in
+    app/core/abuse_guard.py. Also binds the request subject (API-key hash or
+    client IP) for per-subject active-task quotas in the job routers.
+    """
+
+    blocked = guard_request(request)
+    if blocked is not None:
+        return blocked
+    token = bind_subject(request)
+    try:
+        return await call_next(request)
+    finally:
+        reset_subject(token)
 
 
 @app.exception_handler(RequestValidationError)
@@ -493,6 +514,5 @@ async def gitee_webhook(request: Request, background_tasks: BackgroundTasks):
     background_tasks.add_task(run_git_pull)
 
     return {"status": "success", "message": "Webhook 已接收，代码拉取任务已在后台启动"}
-
 
 

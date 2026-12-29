@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
+from ...core.abuse_guard import current_subject
 from ...core.config import settings as wheatomics_settings
 from ..config import PrimerServerConfig, get_primer_config
 from ..dependencies import PrimerServer2Settings, get_primerserver2_settings, verify_api_key, validate_job_id
@@ -33,6 +34,19 @@ def get_runner(
     settings: PrimerServer2Settings = Depends(get_primerserver2_settings),
 ) -> PipelineRunner:
     return PipelineRunner(config, job_manager, settings)
+
+
+def _check_active_job_quota(job_manager: JobManager) -> str | None:
+    """Enforce the per-API-key/client-IP concurrent PrimerServer2 job quota."""
+    subject = current_subject()
+    limit = int(wheatomics_settings.PRIMERSERVER2_MAX_ACTIVE_PER_SUBJECT)
+    if subject and limit > 0 and job_manager.count_active_jobs_for_subject(subject) >= limit:
+        raise HTTPException(
+            429,
+            f"该客户端（API Key / IP）已有 {limit} 个 PrimerServer2 任务在排队或运行，"
+            "请等待完成后再提交。",
+        )
+    return subject
 
 
 @router.post(
@@ -124,7 +138,8 @@ def create_job(
             )
 
     # ---- 创建任务 ----
-    job_id = job_manager.create_job()
+    subject = _check_active_job_quota(job_manager)
+    job_id = job_manager.create_job(owner=subject)
 
     if request.appType.value == "design":
         background_tasks.add_task(runner.run_design, job_id, request)
@@ -158,7 +173,8 @@ def create_check_job(
     job_manager: JobManager = Depends(get_job_manager),
     runner: PipelineRunner = Depends(get_runner),
 ):
-    job_id = job_manager.create_job()
+    subject = _check_active_job_quota(job_manager)
+    job_id = job_manager.create_job(owner=subject)
     background_tasks.add_task(runner.run_check, job_id, request)
     logger.info("Submitted check job %s", job_id)
     return JobResponse(

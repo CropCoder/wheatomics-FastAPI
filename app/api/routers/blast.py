@@ -32,6 +32,7 @@ from urllib.parse import urlparse
 from fastapi import APIRouter, Form, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 
+from app.core.abuse_guard import current_subject
 from app.core.config import settings
 from app.db.mysql import mysql_cursor
 from app.services.blast_jbrowse_map import MAX_TOKENS as JBROWSE_MAX_TOKENS
@@ -761,6 +762,19 @@ async def blast_search(
             f"BLAST 任务队列已满（排队/运行中 ≥ {settings.BLAST_MAX_QUEUED}），请稍后再试。",
         )
 
+    subject = current_subject()
+    subject_limit = int(settings.BLAST_MAX_ACTIVE_PER_SUBJECT)
+    if (
+        subject
+        and subject_limit > 0
+        and count_active_jobs(subject) >= subject_limit
+    ):
+        raise HTTPException(
+            429,
+            f"该客户端（API Key / IP）已有 {subject_limit} 个 BLAST 任务在排队或运行，"
+            "请等待完成后再提交。",
+        )
+
     result_dir = settings.BLAST_RESULT_DIR
     result_dir.mkdir(parents=True, exist_ok=True)
     job_id = str(uuid.uuid4())
@@ -770,6 +784,8 @@ async def blast_search(
         "word_size": word_size, "matrix": matrix,
         "outfmt": outfmt,
     }
+    if subject:
+        params["_subject"] = subject
 
     # Single channel: enqueue for the blast daemon in both modes.
     write_params(job_id, **params)
