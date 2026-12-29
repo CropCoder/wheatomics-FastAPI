@@ -1,6 +1,6 @@
 """Abuse guards for the MCP gateway and compute-heavy submit endpoints.
 
-Two independent controls, both cheap and dependency-free:
+Two independent controls:
 
 * MCP API-key gate: when ``settings.MCP_API_KEYS`` is non-empty, every
   ``/api/mcp`` request needs ``Authorization: Bearer <key>`` or
@@ -8,10 +8,10 @@ Two independent controls, both cheap and dependency-free:
 * Per-client-IP sliding-window limits (60 s) for the MCP gateway and for
   compute submissions (BLAST, PrimerServer2 jobs, CAPS design, enrichment).
 
-Limits live in-process, one bucket set per gunicorn worker (no Redis), so the
-effective ceiling is at most N workers x the configured value.  This matches
-the existing KnownGene write limiter tradeoff: enough to stop scripted abuse
-and queuing storms without adding state infrastructure.
+Rate-limit buckets live in the ``api_rate_buckets`` MySQL table (one row per
+bucket + identity + minute) so all gunicorn workers share them.  If that
+table/DB is unavailable, we fail over to an in-process limiter; the effective
+ceiling is then at most N workers x the configured value.
 
 The handler is called from a FastAPI HTTP middleware in ``main.py``.  It
 returns a ready-to-send ``JSONResponse`` when the request must be rejected and
@@ -20,6 +20,7 @@ returns a ready-to-send ``JSONResponse`` when the request must be rejected and
 from __future__ import annotations
 
 import hashlib
+import logging
 import secrets
 import threading
 import time
@@ -30,6 +31,9 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
+from app.db.mysql import mysql_cursor
+
+logger = logging.getLogger(__name__)
 
 WINDOW_SECONDS = 60.0
 _CLEANUP_THRESHOLD = 2048
@@ -126,7 +130,52 @@ def current_subject() -> str | None:
 
 
 def _check_rate(bucket: str, identity: str, limit: int) -> int:
-    """Record a hit and return Retry-After seconds (0 means allowed)."""
+    """Record a hit and return Retry-After seconds (0 means allowed).
+
+    Uses the shared MySQL table first (all workers see the same window), then
+    an in-process fallback if the DB check fails.
+    """
+    if limit <= 0:
+        return 0
+    try:
+        return _check_rate_db(bucket, identity, limit)
+    except Exception:  # pragma: no cover - exercised only when DB is unavailable
+        logger.exception("shared rate limiter unavailable; using per-worker fallback")
+        return _check_rate_memory(bucket, identity, limit)
+
+
+def _check_rate_db(bucket: str, identity: str, limit: int) -> int:
+    """Atomic fixed-minute window shared by every worker (MySQL row lock)."""
+    now = int(time.time())
+    window_start = (now // 60) * 60
+    with mysql_cursor(settings.DB_LITERATURE) as cur:
+        cur.execute(
+            """
+            INSERT INTO api_rate_buckets (bucket, identity, window_start, hits)
+            VALUES (%s, %s, %s, 1)
+            ON DUPLICATE KEY UPDATE hits = hits + 1
+            """,
+            (bucket, identity, window_start),
+        )
+        cur.execute(
+            "SELECT hits FROM api_rate_buckets "
+            "WHERE bucket=%s AND identity=%s AND window_start=%s",
+            (bucket, identity, window_start),
+        )
+        row = cur.fetchone()
+        hits = int(row["hits"] if row else 0)
+        # Opportunistic cleanup of stale minute windows (cheap indexed delete).
+        cur.execute(
+            "DELETE FROM api_rate_buckets WHERE window_start < %s",
+            (window_start - 300,),
+        )
+    if hits > limit:
+        return max(1, window_start + 60 - now + 1)
+    return 0
+
+
+def _check_rate_memory(bucket: str, identity: str, limit: int) -> int:
+    """Per-worker sliding-window fallback (kept for when MySQL is unavailable)."""
     if limit <= 0:
         return 0
     now = time.monotonic()

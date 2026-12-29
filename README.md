@@ -299,7 +299,7 @@ curl "https://wheatomics.sdau.edu.cn/api/blast/status"
 - **大载荷列表工具**: 表达项目、BLAST 数据库列表默认返回紧凑视图（`list_expression_projects` 可用 `include_details`，`list_blast_databases` 可用 `include_databases` / `include_metadata` 取完整载荷），避免占满 agent 上下文
 - **异步 BLAST 约定**: `submit_blast` 立即返回 `job_id`（始终异步），再用 `get_blast_status` 轮询状态与下载链接
 
-**访问控制**：`MCP_API_KEYS` 非空时，所有 MCP 端点（`/api/mcp` Streamable HTTP 与 legacy `/api/mcp/sse` + `/api/mcp/messages`）都要求 `Authorization: Bearer <key>` 或 `X-API-Key: <key>`，缺失/错误 → 401。另有 per-IP 与 per-key 的 60 次/分钟滑动窗口限流（429）；`/api/blast/search`、`/api/PrimerServer2/jobs*`、`/api/caps/*`、`/api/coexpression/enrich`、`/api/go|kegg` 等计算提交统一 20 次/分钟，并对同一 subject（有效 API key 的 hash，否则 client IP）设未完成任务配额：BLAST 3 个、PrimerServer2 2 个。
+**访问控制**：`MCP_API_KEYS` 非空时，所有 MCP 端点（`/api/mcp` Streamable HTTP 与 legacy `/api/mcp/sse` + `/api/mcp/messages`）都要求 `Authorization: Bearer <key>` 或 `X-API-Key: <key>`，缺失/错误 → 401。另有 per-IP 与 per-key 的 60 次/分钟限流（429）；`/api/blast/search`、`/api/PrimerServer2/jobs*`、`/api/caps/*`、`/api/coexpression/enrich`、`/api/go|kegg` 等计算提交统一 20 次/分钟，并对同一 subject（有效 API key 的 hash，否则 client IP）设未完成任务配额：BLAST 3 个、PrimerServer2 2 个。限流计数存在 MySQL `wheatomics_db.api_rate_buckets`（全 worker 共享；首次部署执行 `scripts/sql/api_rate_buckets.sql`；表不可用时退回进程内计数）。
 
 工具/资源清单的单一来源是 `app/mcp/tool_specs.py`，`app/mcp/wheatomics_tools.py` 负责 MCP 服务与调用分发（Streamable HTTP + legacy SSE，维护方式见 MAINTENANCE.md §二）。使用中遇到问题可邮件反馈至 shengweima@icloud.com。
 
