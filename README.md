@@ -299,7 +299,7 @@ curl "https://wheatomics.sdau.edu.cn/api/blast/status"
 - **大载荷列表工具**: 表达项目、BLAST 数据库列表默认返回紧凑视图（`list_expression_projects` 可用 `include_details`，`list_blast_databases` 可用 `include_databases` / `include_metadata` 取完整载荷），避免占满 agent 上下文
 - **异步 BLAST 约定**: `submit_blast` 立即返回 `job_id`（始终异步），再用 `get_blast_status` 轮询状态与下载链接
 
-**访问控制**：`MCP_API_KEYS` 非空时，所有 MCP 端点（`/api/mcp` Streamable HTTP 与 legacy `/api/mcp/sse` + `/api/mcp/messages`）都要求 `Authorization: Bearer <key>` 或 `X-API-Key: <key>`，缺失/错误 → 401。另有 per-IP 与 per-key 的 60 次/分钟限流（429）；`/api/blast/search`、`/api/PrimerServer2/jobs*`、`/api/caps/*`、`/api/coexpression/enrich`、`/api/go|kegg` 等计算提交统一 20 次/分钟，并对同一 subject（有效 API key 的 hash，否则 client IP）设未完成任务配额：BLAST 3 个、PrimerServer2 2 个。限流计数存在 MySQL `wheatomics_db.api_rate_buckets`（全 worker 共享；首次部署执行 `scripts/sql/api_rate_buckets.sql`；表不可用时退回进程内计数）。
+**访问控制**：本站没有注册机制，MCP 网关默认**匿名开放**（`MCP_API_KEYS` 留空即可，无需注册或 API key）。`MCP_API_KEYS` 是可选开关，只有显式设置后才要求 MCP 端点（`/api/mcp` Streamable HTTP 与 legacy `/api/mcp/sse` + `/api/mcp/messages`）带 `Authorization: Bearer <key>` 或 `X-API-Key: <key>`。为防滥用，MCP 按客户端 IP（带有效 key 时同时按键）限流 60 次/分钟；`/api/blast/search`、`/api/PrimerServer2/jobs*`、`/api/caps/*`、`/api/coexpression/enrich`、`/api/go|kegg` 等计算提交统一 20 次/分钟，并对同一 subject（有效 API key 的 hash，否则 client IP）设未完成任务配额：BLAST 3 个、PrimerServer2 2 个。限流计数存在 MySQL `wheatomics_db.api_rate_buckets`（全 worker 共享；首次部署执行 `scripts/sql/api_rate_buckets.sql`；表不可用时退回进程内计数）。
 
 工具/资源清单的单一来源是 `app/mcp/tool_specs.py`，`app/mcp/wheatomics_tools.py` 负责 MCP 服务与调用分发（Streamable HTTP + legacy SSE，维护方式见 MAINTENANCE.md §二）。使用中遇到问题可邮件反馈至 shengweima@icloud.com。
 
@@ -333,7 +333,7 @@ REST API 文档入口：`/api/docs`（Swagger UI）、`/api/redoc`（ReDoc）、
 | `BLAST_MAX_CONCURRENT` | blast daemon 全局并发上限（需重启 daemon 生效） | 20 |
 | `BLAST_MAX_QUEUED` | 排队+运行中 blast 任务上限（超限提交返回 429） | 200 |
 | `BLAST_SITE_BASE_URL` | 站点域名 | https://wheatomics.sdau.edu.cn |
-| `MCP_API_KEYS` | MCP 网关 API keys（逗号分隔；生产必填） | - |
+| `MCP_API_KEYS` | MCP 网关 API keys（逗号分隔；可选，当前留空=匿名开放） | - |
 | `MCP_RATE_LIMIT_PER_MINUTE` | MCP 网关每 IP / 每 key 每分钟请求上限 | 60 |
 | `COMPUTE_RATE_LIMIT_PER_MINUTE` | 计算提交每 IP / 每 key 每分钟上限 | 20 |
 | `BLAST_MAX_ACTIVE_PER_SUBJECT` | 每个 API key / IP 同时排队或运行的 BLAST 任务上限 | 3 |

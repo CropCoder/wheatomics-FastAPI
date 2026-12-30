@@ -117,14 +117,14 @@ class Settings(BaseSettings):
     PRIMERSERVER2_MAX_CONCURRENT_JOBS: int = 4
 
     # --- MCP gateway + compute-endpoint abuse guards ----------------------
-    # Comma-separated MCP API keys (sent as Authorization: Bearer <key> or
-    # X-API-Key). Empty = anonymous MCP remains allowed for local dev only;
-    # production .env MUST set at least one key.
+    # Optional comma-separated MCP API keys (sent as Authorization: Bearer
+    # <key> or X-API-Key). Empty = anonymous MCP allowed. The site currently
+    # has no registration mechanism, so this stays empty by default.
     MCP_API_KEYS: str = ""
-    # Per-client-IP requests per minute for MCP (all transports) and compute
-    # submissions. Counted in-process per gunicorn worker (no Redis): the
-    # effective ceiling can be up to N workers x this value. 0 disables a
-    # limiter. This mirrors the existing known-gene write limiter tradeoff.
+    # Per-client-IP (and valid API key, when a key is sent) requests per minute
+    # for MCP (all transports) and compute submissions. Counted in the shared
+    # MySQL api_rate_buckets table; DB failure falls back to per-worker counts.
+    # 0 disables a limiter.
     MCP_RATE_LIMIT_PER_MINUTE: int = 60
     COMPUTE_RATE_LIMIT_PER_MINUTE: int = 20
     # Max queued/running compute jobs per subject (API-key hash when a valid
