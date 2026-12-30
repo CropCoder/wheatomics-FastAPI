@@ -1,9 +1,10 @@
--- Shared minute-window rate-limit buckets for the MCP gateway and compute
--- submissions (app/core/abuse_guard.py).  Apply once with a privileged user:
+-- Shared minute-window rate-limit buckets for the MCP gateway, compute
+-- submissions and visit reports (app/core/abuse_guard.py). Apply once with a
+-- privileged user:
 --
 --   mysql -u root wheatomics_db < scripts/sql/api_rate_buckets.sql
 --
--- bucket     e.g. mcp:ip, mcp:key, compute:ip, compute:key
+-- bucket     e.g. mcp:ip, mcp:key, compute:ip, compute:key, track:ip
 -- identity   client IP or truncated sha256 of a valid API key
 -- window_start  Unix minute boundary (epoch seconds)
 -- hits       incremented atomically once per request

@@ -1,4 +1,4 @@
-"""Abuse guards for the MCP gateway and compute-heavy submit endpoints.
+"""Abuse guards for the MCP gateway, compute endpoints and visitor counter.
 
 Two independent controls:
 
@@ -7,6 +7,7 @@ Two independent controls:
   ``X-API-Key: <key>``.  Empty keys keep local development open.
 * Per-client-IP sliding-window limits (60 s) for the MCP gateway and for
   compute submissions (BLAST, PrimerServer2 jobs, CAPS design, enrichment).
+* Per-client-IP rate limit for the public visit counter's write endpoint.
 
 Rate-limit buckets live in the ``api_rate_buckets`` MySQL table (one row per
 bucket + identity + minute) so all gunicorn workers share them.  If that
@@ -240,6 +241,19 @@ def guard_request(request: Request):
         return None
 
     normalized = path.rstrip("/") or "/"
+    if normalized == "/api/track/visit" and request.method == "POST":
+        retry = _check_rate(
+            "track:ip", client_ip(request), int(settings.TRACK_RATE_LIMIT_PER_MINUTE)
+        )
+        if retry:
+            return _error(
+                429,
+                f"Too many visit reports "
+                f"({settings.TRACK_RATE_LIMIT_PER_MINUTE}/min per client IP).",
+                {"Retry-After": str(retry)},
+            )
+        return None
+
     if request.method == "POST" and normalized in COMPUTE_POST_PATHS:
         raw_key = _valid_supplied_key(request)
         identities = [("compute:ip", client_ip(request))]

@@ -135,6 +135,13 @@ class Settings(BaseSettings):
     # MCP/compute API key is sent, otherwise client IP). 0 disables the quota.
     BLAST_MAX_ACTIVE_PER_SUBJECT: int = 3
     PRIMERSERVER2_MAX_ACTIVE_PER_SUBJECT: int = 2
+    # Visit-counter anti-abuse limits. The rate limiter is shared across all
+    # workers (api_rate_buckets); the daily counters live in visit_ip_daily.
+    # Client identity comes from the Apache-appended (last) X-Forwarded-For
+    # entry, never the client-controlled first entry. 0 disables a limit.
+    TRACK_RATE_LIMIT_PER_MINUTE: int = 60
+    TRACK_MAX_PV_PER_IP_PER_DAY: int = 1000
+    TRACK_MAX_NEW_VISITORS_PER_IP_PER_DAY: int = 50
 
     # PrimerServer2 external tools. blastn/makeblastdb point at the same BLAST+
     # install the blast module uses, so the databases under BLAST_DB_PATH and

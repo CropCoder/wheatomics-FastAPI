@@ -303,6 +303,8 @@ curl "https://wheatomics.sdau.edu.cn/api/blast/status"
 
 **PrimerServer2 运维接口**：`POST /api/PrimerServer2/jobs/cleanup` 不随普通引物接口匿名开放，只允许本机直连执行（不经 Apache），或携带 `PRIMERSERVER2_ADMIN_KEY`（`X-Admin-Key` / `Authorization: Bearer`）。该凭据只用于清理类运维操作，与可选的用户接口开关 `PRIMERSERVER2_API_KEY` 相互独立。
 
+**访客统计防刷**：`POST /api/track/visit` 仍匿名开放（无需注册），但只接受同源页面请求（`Origin`/`Referer` 与 `Host` 同域），且客户端 IP 取 Apache 追加的 `X-Forwarded-For` **最后一段**，不信任客户端伪造的第一段。同一真实 IP 默认全局限流 60 次/分钟，每日最多计入 1000 PV 和 50 个新 UV；超限返回 429，不计入统计。每日 IP 计数存储于 `wheatomics_db.visit_ip_daily`（首次部署执行 `scripts/sql/visit_ip_daily.sql`）。这些限制用于挡住脚本化刷量与 IP/UA 伪造；浏览器端公开统计无法对分布式机器人提供密码学上的绝对保证，仍需结合每日 PV/UV 巡检。
+
 工具/资源清单的单一来源是 `app/mcp/tool_specs.py`，`app/mcp/wheatomics_tools.py` 负责 MCP 服务与调用分发（Streamable HTTP + legacy SSE，维护方式见 MAINTENANCE.md §二）。使用中遇到问题可邮件反馈至 shengweima@icloud.com。
 
 面向 Agent / API 用户的公开说明页：<https://wheatomics.sdau.edu.cn/agent.html>（MCP 工具、连接方式、REST API 模块与示例）。
@@ -341,6 +343,9 @@ REST API 文档入口：`/api/docs`（Swagger UI）、`/api/redoc`（ReDoc）、
 | `BLAST_MAX_ACTIVE_PER_SUBJECT` | 每个 API key / IP 同时排队或运行的 BLAST 任务上限 | 3 |
 | `PRIMERSERVER2_MAX_ACTIVE_PER_SUBJECT` | 每个 API key / IP 同时排队或运行的 PrimerServer2 任务上限 | 2 |
 | `PRIMERSERVER2_ADMIN_KEY` | PrimerServer2 清理运维接口的管理凭据（留空=仅本机直连） | - |
+| `TRACK_RATE_LIMIT_PER_MINUTE` | 访客上报每客户端 IP 每分钟上限（全 worker 共享） | 60 |
+| `TRACK_MAX_PV_PER_IP_PER_DAY` | 每客户端 IP 每日最多计入 PV | 1000 |
+| `TRACK_MAX_NEW_VISITORS_PER_IP_PER_DAY` | 每客户端 IP 每日最多新增 UV | 50 |
 
 ## 遗留系统说明
 

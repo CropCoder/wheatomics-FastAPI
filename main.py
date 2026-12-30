@@ -242,12 +242,13 @@ async def log_requests(request: Request, call_next):
 
 @app.middleware("http")
 async def abuse_guard_middleware(request: Request, call_next):
-    """Gate the MCP transports and rate-limit compute submissions.
+    """Gate the MCP transports and rate-limit compute/visit submissions.
 
     Covers both MCP entry points (/api/mcp and legacy /api/mcp/sse,
-    /api/mcp/messages) and the compute POST endpoints listed in
-    app/core/abuse_guard.py. Also binds the request subject (API-key hash or
-    client IP) for per-subject active-task quotas in the job routers.
+    /api/mcp/messages), the compute POST endpoints listed in
+    app/core/abuse_guard.py and POST /api/track/visit. Also binds the request
+    subject (API-key hash or client IP) for per-subject active-task quotas in
+    the job routers.
     """
 
     blocked = guard_request(request)
