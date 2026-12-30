@@ -301,6 +301,8 @@ curl "https://wheatomics.sdau.edu.cn/api/blast/status"
 
 **访问控制**：本站没有注册机制，MCP 网关默认**匿名开放**（`MCP_API_KEYS` 留空即可，无需注册或 API key）。`MCP_API_KEYS` 是可选开关，只有显式设置后才要求 MCP 端点（`/api/mcp` Streamable HTTP 与 legacy `/api/mcp/sse` + `/api/mcp/messages`）带 `Authorization: Bearer <key>` 或 `X-API-Key: <key>`。为防滥用，MCP 按客户端 IP（带有效 key 时同时按键）限流 60 次/分钟；`/api/blast/search`、`/api/PrimerServer2/jobs*`、`/api/caps/*`、`/api/coexpression/enrich`、`/api/go|kegg` 等计算提交统一 20 次/分钟，并对同一 subject（有效 API key 的 hash，否则 client IP）设未完成任务配额：BLAST 3 个、PrimerServer2 2 个。限流计数存在 MySQL `wheatomics_db.api_rate_buckets`（全 worker 共享；首次部署执行 `scripts/sql/api_rate_buckets.sql`；表不可用时退回进程内计数）。
 
+**PrimerServer2 运维接口**：`POST /api/PrimerServer2/jobs/cleanup` 不随普通引物接口匿名开放，只允许本机直连执行（不经 Apache），或携带 `PRIMERSERVER2_ADMIN_KEY`（`X-Admin-Key` / `Authorization: Bearer`）。该凭据只用于清理类运维操作，与可选的用户接口开关 `PRIMERSERVER2_API_KEY` 相互独立。
+
 工具/资源清单的单一来源是 `app/mcp/tool_specs.py`，`app/mcp/wheatomics_tools.py` 负责 MCP 服务与调用分发（Streamable HTTP + legacy SSE，维护方式见 MAINTENANCE.md §二）。使用中遇到问题可邮件反馈至 shengweima@icloud.com。
 
 面向 Agent / API 用户的公开说明页：<https://wheatomics.sdau.edu.cn/agent.html>（MCP 工具、连接方式、REST API 模块与示例）。
@@ -338,6 +340,7 @@ REST API 文档入口：`/api/docs`（Swagger UI）、`/api/redoc`（ReDoc）、
 | `COMPUTE_RATE_LIMIT_PER_MINUTE` | 计算提交每 IP / 每 key 每分钟上限 | 20 |
 | `BLAST_MAX_ACTIVE_PER_SUBJECT` | 每个 API key / IP 同时排队或运行的 BLAST 任务上限 | 3 |
 | `PRIMERSERVER2_MAX_ACTIVE_PER_SUBJECT` | 每个 API key / IP 同时排队或运行的 PrimerServer2 任务上限 | 2 |
+| `PRIMERSERVER2_ADMIN_KEY` | PrimerServer2 清理运维接口的管理凭据（留空=仅本机直连） | - |
 
 ## 遗留系统说明
 

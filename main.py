@@ -339,6 +339,7 @@ PS2_PREFIX = f"{settings.API_PREFIX}/PrimerServer2"
 app.include_router(ps2_config.router, prefix=PS2_PREFIX)
 app.include_router(ps2_server.router, prefix=PS2_PREFIX)
 app.include_router(ps2_jobs.router, prefix=PS2_PREFIX)
+app.include_router(ps2_jobs.ops_router, prefix=PS2_PREFIX)
 app.include_router(ps2_results.router, prefix=PS2_PREFIX, dependencies=[Depends(verify_api_key)])
 
 

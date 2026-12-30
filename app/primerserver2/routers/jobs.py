@@ -7,7 +7,13 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from ...core.abuse_guard import current_subject
 from ...core.config import settings as wheatomics_settings
 from ..config import PrimerServerConfig, get_primer_config
-from ..dependencies import PrimerServer2Settings, get_primerserver2_settings, verify_api_key, validate_job_id
+from ..dependencies import (
+    PrimerServer2Settings,
+    get_primerserver2_settings,
+    require_cleanup_access,
+    validate_job_id,
+    verify_api_key,
+)
 from ..models import (
     CheckJobRequest,
     DesignJobRequest,
@@ -22,6 +28,11 @@ from ..services.storage import JobManager
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="", tags=["PrimerServer2"], dependencies=[Depends(verify_api_key)])
+# Maintenance routes are separate from the user-facing router: cleanup must
+# not become open just because the optional user API-key gate is unset.
+ops_router = APIRouter(
+    prefix="", tags=["PrimerServer2"], dependencies=[Depends(require_cleanup_access)]
+)
 
 
 def get_job_manager(settings: PrimerServer2Settings = Depends(get_primerserver2_settings)) -> JobManager:
@@ -274,10 +285,14 @@ def delete_job(
     )
 
 
-@router.post(
+@ops_router.post(
     "/jobs/cleanup",
     summary="Clean up old job directories",
-    description="Manually trigger cleanup of expired job directories according to retention policy.",
+    description=(
+        "Manually trigger cleanup of expired job directories according to "
+        "retention policy. Local direct calls only, or remote calls carrying "
+        "the X-Admin-Key / Bearer admin credential."
+    ),
 )
 def cleanup_jobs(
     job_manager: JobManager = Depends(get_job_manager),

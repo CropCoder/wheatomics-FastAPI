@@ -48,6 +48,8 @@ def create_app() -> FastAPI:
     app.include_router(server.router)
     # Write endpoints are already protected inside jobs.router.
     app.include_router(jobs.router)
+    # Maintenance routes have their own local/admin guard.
+    app.include_router(jobs.ops_router)
     # Result and file endpoints must also respect the same optional API key.
     app.include_router(results.router, dependencies=[Depends(verify_api_key)])
 
